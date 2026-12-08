@@ -20,8 +20,10 @@ enum class JenisPilihan(val wireValue: String?) {
 
 enum class FormFieldError {
     NAME_REQUIRED,
+    NAME_TOO_LONG,
     TYPE_REQUIRED,
     CUSTOM_TYPE_REQUIRED,
+    CUSTOM_TYPE_TOO_LONG,
     PRICE_EMPTY,
     PRICE_INVALID,
     PRICE_NOT_POSITIVE,
@@ -39,17 +41,23 @@ data class FormValidation(
 }
 
 object HewanFormValidator {
+    /** Batas kolom VARCHAR pada kontrak backend. */
+    const val MAX_TEXT_LENGTH = 255
+
     fun validate(
         nama: String,
         jenisPilihan: JenisPilihan?,
         jenisLainnya: String,
         hargaRaw: String,
     ): FormValidation {
-        val nameError = if (nama.isBlank()) FormFieldError.NAME_REQUIRED else null
-        val typeError = when {
-            jenisPilihan == null -> FormFieldError.TYPE_REQUIRED
-            jenisPilihan == JenisPilihan.LAINNYA && jenisLainnya.isBlank() ->
-                FormFieldError.CUSTOM_TYPE_REQUIRED
+        val nameError = textError(nama, FormFieldError.NAME_REQUIRED, FormFieldError.NAME_TOO_LONG)
+        val typeError = when (jenisPilihan) {
+            null -> FormFieldError.TYPE_REQUIRED
+            JenisPilihan.LAINNYA -> textError(
+                jenisLainnya,
+                FormFieldError.CUSTOM_TYPE_REQUIRED,
+                FormFieldError.CUSTOM_TYPE_TOO_LONG,
+            )
             else -> null
         }
         val priceResult = PriceValidator.validate(hargaRaw)
@@ -70,6 +78,19 @@ object HewanFormValidator {
 
     fun resolveJenis(jenisPilihan: JenisPilihan, jenisLainnya: String): String =
         jenisPilihan.wireValue ?: jenisLainnya.trim()
+
+    private fun textError(
+        value: String,
+        empty: FormFieldError,
+        tooLong: FormFieldError,
+    ): FormFieldError? {
+        val trimmed = value.trim()
+        return when {
+            trimmed.isEmpty() -> empty
+            trimmed.codePointCount(0, trimmed.length) > MAX_TEXT_LENGTH -> tooLong
+            else -> null
+        }
+    }
 
     fun toInput(
         nama: String,

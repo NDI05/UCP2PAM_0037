@@ -44,6 +44,7 @@ import com.nusadataindonesia.ucp2_pam.AppContainer
 import com.nusadataindonesia.ucp2_pam.R
 import com.nusadataindonesia.ucp2_pam.data.model.StatusTernak
 import com.nusadataindonesia.ucp2_pam.domain.FormFieldError
+import com.nusadataindonesia.ucp2_pam.domain.HewanFormValidator
 import com.nusadataindonesia.ucp2_pam.domain.JenisPilihan
 import com.nusadataindonesia.ucp2_pam.domain.TernakFormatters
 import com.nusadataindonesia.ucp2_pam.ui.components.AppTextField
@@ -261,11 +262,7 @@ private fun FormContent(
                 onValueChange = onJenisLainnyaChange,
                 label = stringResource(R.string.form_type_custom_label),
                 placeholder = stringResource(R.string.form_type_custom_placeholder),
-                errorText = if (state.typeError == FormFieldError.CUSTOM_TYPE_REQUIRED) {
-                    stringResource(R.string.form_error_custom_type_required)
-                } else {
-                    null
-                },
+                errorText = fieldErrorText(state.typeError),
                 enabled = !state.isSaving,
             )
         }
@@ -490,10 +487,15 @@ private fun JenisPilihan.labelRes(): Int = when (this) {
 @Composable
 private fun fieldErrorText(error: FormFieldError?): String? = when (error) {
     FormFieldError.NAME_REQUIRED -> stringResource(R.string.form_error_name_required)
+    FormFieldError.NAME_TOO_LONG ->
+        stringResource(R.string.form_error_name_too_long, HewanFormValidator.MAX_TEXT_LENGTH)
+    FormFieldError.CUSTOM_TYPE_REQUIRED -> stringResource(R.string.form_error_custom_type_required)
+    FormFieldError.CUSTOM_TYPE_TOO_LONG ->
+        stringResource(R.string.form_error_custom_type_too_long, HewanFormValidator.MAX_TEXT_LENGTH)
     FormFieldError.PRICE_EMPTY -> stringResource(R.string.form_error_price_empty)
     FormFieldError.PRICE_INVALID -> stringResource(R.string.form_error_price_invalid)
     FormFieldError.PRICE_NOT_POSITIVE -> stringResource(R.string.form_error_price_positive)
     FormFieldError.PRICE_TOO_LARGE -> stringResource(R.string.form_error_price_too_large)
-    FormFieldError.TYPE_REQUIRED, FormFieldError.CUSTOM_TYPE_REQUIRED,
+    FormFieldError.TYPE_REQUIRED,
     null -> null
 }

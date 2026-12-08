@@ -80,8 +80,10 @@
     <string name="form_loading">Memuat data ternak…</string>
     <string name="form_save_failed">Gagal menyimpan data ternak. Isian Anda tetap tersimpan, silakan coba lagi.</string>
     <string name="form_error_name_required">Nama ternak wajib diisi.</string>
+    <string name="form_error_name_too_long">Nama ternak maksimal %1$d karakter.</string>
     <string name="form_error_type_required">Jenis ternak wajib dipilih.</string>
     <string name="form_error_custom_type_required">Jenis ternak wajib diisi.</string>
+    <string name="form_error_custom_type_too_long">Jenis ternak maksimal %1$d karakter.</string>
     <string name="form_error_price_empty">Masukkan harga ternak.</string>
     <string name="form_error_price_invalid">Masukkan harga dalam angka yang valid.</string>
     <string name="form_error_price_positive">Harga harus lebih besar dari 0.</string>

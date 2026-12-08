@@ -48,6 +48,18 @@ class HewanFormValidatorTest {
     }
 
     @Test
+    fun `trimmed animal fields follow the backend character limit`() {
+        val maximum = "a".repeat(HewanFormValidator.MAX_TEXT_LENGTH)
+        val tooLong = maximum + "a"
+        assertTrue(
+            HewanFormValidator.validate(" $maximum ", JenisPilihan.LAINNYA, maximum, "1000").isValid,
+        )
+        val invalid = HewanFormValidator.validate(tooLong, JenisPilihan.LAINNYA, tooLong, "1000")
+        assertEquals(FormFieldError.NAME_TOO_LONG, invalid.nameError)
+        assertEquals(FormFieldError.CUSTOM_TYPE_TOO_LONG, invalid.typeError)
+    }
+
+    @Test
     fun `price errors map to form fields`() {
         assertEquals(
             FormFieldError.PRICE_EMPTY,
