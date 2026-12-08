@@ -15,13 +15,56 @@ Gunakan `TERNAKKU_ENV_FILE=/path/privat/backend.env npm start` jika konfigurasi 
 
 | Metode | Rute | Hasil sukses |
 | --- | --- | --- |
-| POST | `/api/v1/auth/register` | 201 dengan akun uji yang dibuat dari `username`, `email`, dan `password` |
+| POST | `/api/v1/auth/register` | 201 dengan data akun; lihat kontrak registrasi di bawah |
 | POST | `/api/v1/auth/login` | 200 dengan `token` dan `user` di tingkat atas |
 | GET | `/api/v1/hewan` | 200 dengan daftar di `data` |
 | GET | `/api/v1/hewan/:id` | 200 dengan detail di `data` |
 | POST | `/api/v1/hewan` | 201 dengan item baru di `data` |
 | PUT | `/api/v1/hewan/:id` | 200 dengan item terkini di `data` |
 | DELETE | `/api/v1/hewan/:id` | 200 dengan konfirmasi hapus |
+
+### Kontrak registrasi
+
+Kirim `Content-Type: application/json` dengan tiga field:
+
+```json
+{"username":"petugas","email":"petugas@ternakku.id","password":"kata-sandi-uji"}
+```
+
+Aturan validasi:
+
+- `username` wajib string. Setelah trim harus 3–255 karakter dan tidak mengandung whitespace. Nilai yang disimpan adalah hasil trim.
+- `email` wajib string. Setelah trim harus berformat email valid, maksimal 255 karakter, dan disimpan dalam huruf kecil.
+- `password` wajib string, tidak di-trim, dan berukuran 8–72 byte UTF-8. Batas 72 byte adalah batas aman bcrypt.
+- Field yang hilang, bertipe salah, atau gagal aturan di atas menghasilkan 400 per field. Body JSON yang rusak juga menghasilkan 400 dengan field `body`.
+
+Registrasi berhasil menghasilkan 201:
+
+```json
+{"message":"Registrasi Berhasil","data":{"id":"<uuid>","username":"petugas","email":"petugas@ternakku.id"}}
+```
+
+Input tidak valid menghasilkan 400 berikut. Setiap item `errors` hanya memuat `field` dan `message`; nilai yang dikirim tidak dikembalikan.
+
+```json
+{"success":false,"message":"Data yang dikirim tidak valid","errors":[{"field":"email","message":"Format email salah"}]}
+```
+
+Body JSON rusak memakai amplop yang sama dengan `errors[].field` bernilai `body`:
+
+```json
+{"success":false,"message":"Body JSON tidak valid","errors":[{"field":"body","message":"Body JSON tidak valid"}]}
+```
+
+Email atau username yang sudah dipakai menghasilkan 409. Respons ini tidak memiliki array `errors`, sehingga dapat dibedakan dari input tidak valid:
+
+```json
+{"success":false,"message":"Email atau username sudah digunakan"}
+```
+
+Kolom `email` dan `username` memiliki indeks unik di MySQL. Dua registrasi serentak untuk identitas yang sama selalu menghasilkan tepat satu 201 dan satu 409, bukan dua akun. Perbandingan username mengikuti kolasi MySQL yang tidak membedakan huruf besar-kecil; email dinormalisasi ke huruf kecil sebelum disimpan.
+
+Kata sandi disimpan sebagai hash bcrypt dan tidak pernah muncul pada respons 201, 400, maupun 409. Login tetap menghasilkan 200 dengan `token` dan `user` (`id`, `username`, `email`) di tingkat atas.
 
 Semua rute hewan memakai header `Authorization: Bearer <token>`. API mengembalikan 401 untuk skema Bearer yang hilang atau tidak lengkap, 403 untuk token yang ditolak, 404 untuk item yang tidak ditemukan, dan 400 untuk input yang gagal validasi. Login dengan kredensial yang tidak cocok mendapat 401.
 
@@ -31,4 +74,4 @@ Untuk verifikasi Xiaomi melalui USB, jalankan `adb reverse tcp:3087 tcp:3087` da
 
 ## Pengujian
 
-Jalankan `npm test` terhadap konfigurasi MySQL lokal dengan nama skema berakhiran `_dev` atau `_test`. Pengujian memakai port HTTP sementara, membuat dan membersihkan data sintetisnya sendiri, serta memeriksa health, autentikasi, validasi, CRUD, dan persistensi MySQL.
+Jalankan `npm test` terhadap konfigurasi MySQL lokal dengan nama skema berakhiran `_dev` atau `_test`. Pengujian memakai port HTTP sementara, membuat dan membersihkan data sintetisnya sendiri, serta memeriksa health, autentikasi, validasi, CRUD, dan persistensi MySQL. Suite registrasi juga memeriksa normalisasi input, hash bcrypt, login akun baru, penolakan duplikat, validasi per field, body JSON rusak, dan dua registrasi serentak untuk identitas yang sama.
