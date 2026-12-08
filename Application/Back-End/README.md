@@ -66,12 +66,20 @@ Kolom `email` dan `username` memiliki indeks unik di MySQL. Dua registrasi seren
 
 Kata sandi disimpan sebagai hash bcrypt dan tidak pernah muncul pada respons 201, 400, maupun 409. Login tetap menghasilkan 200 dengan `token` dan `user` (`id`, `username`, `email`) di tingkat atas.
 
-Semua rute hewan memakai header `Authorization: Bearer <token>`. API mengembalikan 401 untuk skema Bearer yang hilang atau tidak lengkap, 403 untuk token yang ditolak, 404 untuk item yang tidak ditemukan, dan 400 untuk input yang gagal validasi. Login dengan kredensial yang tidak cocok mendapat 401.
+Semua rute hewan memakai header `Authorization: Bearer <token>`. API mengembalikan 401 untuk skema Bearer yang hilang atau tidak lengkap, 403 untuk token yang ditolak, 404 untuk item yang tidak ditemukan atau bukan milik akun pemegang token, dan 400 untuk input yang gagal validasi. Login dengan kredensial yang tidak cocok mendapat 401.
 
-Data hewan wajib memuat `nama`, `jenis`, dan `harga` saat tambah. Harga berupa integer positif. `tanggal_lahir` memakai `YYYY-MM-DD` atau `null`. Status menerima `tersedia` atau `terjual` dan default saat tambah adalah `tersedia`. PUT juga mendukung pembaruan sebagian field. Katalog dipakai bersama oleh pengguna yang berhasil login.
+Katalog hewan bersifat per akun. Server mengambil pemilik dari `id` pada token, bukan dari body. Field `account_id`, `owner`, atau field pemilik lain di body diabaikan; POST selalu mencatat akun pemegang token dan PUT tidak dapat memindahkan kepemilikan. Daftar hanya memuat hewan milik akun aktif. Detail, ubah, dan hapus memakai `id` hewan sekaligus `account_id`, sehingga id milik akun lain menghasilkan 404 yang sama dengan id yang tidak ada. Respons hewan tidak menyertakan `account_id`.
+
+Data hewan wajib memuat `nama`, `jenis`, dan `harga` saat tambah. Harga berupa integer positif. `tanggal_lahir` memakai `YYYY-MM-DD` atau `null`. Nilainya harus tanggal kalender yang benar dan tidak boleh melewati hari ini menurut zona `Asia/Jakarta`; hari ini dan tanggal lampau diterima, sedangkan tanggal tidak valid atau tanggal mendatang menghasilkan 400 dengan `errors[].field` bernilai `tanggal_lahir`. PUT parsial yang tidak mengirim `tanggal_lahir` mempertahankan nilai lama, sedangkan `null` mengosongkan. Status menerima `tersedia` atau `terjual` dan default saat tambah adalah `tersedia`. PUT juga mendukung pembaruan sebagian field lainnya.
+
+Contoh penolakan tanggal mendatang:
+
+```json
+{"success":false,"message":"Data yang dikirim tidak valid","errors":[{"field":"tanggal_lahir","message":"Tanggal lahir tidak boleh melewati hari ini"}]}
+```
 
 Untuk verifikasi Xiaomi melalui USB, jalankan `adb reverse tcp:3087 tcp:3087` dan gunakan base URL debug `http://127.0.0.1:3087/` dengan mode demo nonaktif. Siapkan akun sintetis melalui endpoint registrasi, simpan kredensialnya di konfigurasi lokal, dan gunakan kredensial tersebut pada layar Masuk.
 
 ## Pengujian
 
-Jalankan `npm test` terhadap konfigurasi MySQL lokal dengan nama skema berakhiran `_dev` atau `_test`. Pengujian memakai port HTTP sementara, membuat dan membersihkan data sintetisnya sendiri, serta memeriksa health, autentikasi, validasi, CRUD, dan persistensi MySQL. Suite registrasi juga memeriksa normalisasi input, hash bcrypt, login akun baru, penolakan duplikat, validasi per field, body JSON rusak, dan dua registrasi serentak untuk identitas yang sama.
+Jalankan `npm test` terhadap konfigurasi MySQL lokal dengan nama skema berakhiran `_dev` atau `_test`. Pengujian memakai port HTTP sementara, membuat dan membersihkan data sintetisnya sendiri, serta memeriksa health, autentikasi, validasi, CRUD, dan persistensi MySQL. Suite registrasi juga memeriksa normalisasi input, hash bcrypt, login akun baru, penolakan duplikat, validasi per field, body JSON rusak, dan dua registrasi serentak untuk identitas yang sama. Suite kepemilikan memakai dua akun untuk memastikan daftar, detail, ubah, dan hapus terpisah per pemilik, payload pemilik diabaikan, serta aturan tanggal `Asia/Jakarta` ditegakkan pada POST dan PUT.
