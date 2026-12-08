@@ -22,6 +22,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,6 +47,7 @@ import com.nusadataindonesia.ucp2_pam.data.model.StatusTernak
 import com.nusadataindonesia.ucp2_pam.domain.FormFieldError
 import com.nusadataindonesia.ucp2_pam.domain.HewanFormValidator
 import com.nusadataindonesia.ucp2_pam.domain.JenisPilihan
+import com.nusadataindonesia.ucp2_pam.domain.TernakDates
 import com.nusadataindonesia.ucp2_pam.domain.TernakFormatters
 import com.nusadataindonesia.ucp2_pam.ui.components.AppTextField
 import com.nusadataindonesia.ucp2_pam.ui.components.AppTopBar
@@ -60,9 +62,7 @@ import com.nusadataindonesia.ucp2_pam.ui.components.PrimaryButton
 import com.nusadataindonesia.ucp2_pam.ui.components.StatusSegmented
 import com.nusadataindonesia.ucp2_pam.ui.components.statusLabel
 import com.nusadataindonesia.ucp2_pam.ui.theme.AppSpacing
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 
 @Composable
 fun AddHewanRoute(
@@ -120,6 +120,7 @@ private fun FormRoute(
         onJenisLainnyaChange = viewModel::onJenisLainnyaChange,
         onHargaChange = viewModel::onHargaChange,
         onTanggalChange = viewModel::onTanggalChange,
+        onDatePickerOpened = viewModel::refreshToday,
         onStatusChange = viewModel::onStatusChange,
         onRetryLoad = viewModel::retryLoad,
         onSubmit = viewModel::submit,
@@ -135,6 +136,7 @@ fun HewanFormScreen(
     onJenisLainnyaChange: (String) -> Unit,
     onHargaChange: (String) -> Unit,
     onTanggalChange: (LocalDate?) -> Unit,
+    onDatePickerOpened: () -> Unit,
     onStatusChange: (StatusTernak) -> Unit,
     onRetryLoad: () -> Unit,
     onSubmit: () -> Unit,
@@ -182,6 +184,7 @@ fun HewanFormScreen(
                     onJenisLainnyaChange = onJenisLainnyaChange,
                     onHargaChange = onHargaChange,
                     onTanggalChange = onTanggalChange,
+                    onDatePickerOpened = onDatePickerOpened,
                     onStatusChange = onStatusChange,
                 )
             }
@@ -197,6 +200,7 @@ private fun FormContent(
     onJenisLainnyaChange: (String) -> Unit,
     onHargaChange: (String) -> Unit,
     onTanggalChange: (LocalDate?) -> Unit,
+    onDatePickerOpened: () -> Unit,
     onStatusChange: (StatusTernak) -> Unit,
 ) {
     val scrollState = rememberScrollState()
@@ -276,15 +280,25 @@ private fun FormContent(
             enabled = !state.isSaving,
         )
 
+        val dateText = TernakFormatters.formatTanggal(state.tanggalLahir, "")
+        val datePlaceholder = stringResource(R.string.form_birth_date_placeholder)
         DateField(
-            valueText = TernakFormatters.formatTanggal(state.tanggalLahir, ""),
+            valueText = dateText,
             hasValue = state.tanggalLahir != null,
             label = stringResource(R.string.form_birth_date_label),
-            placeholder = stringResource(R.string.form_birth_date_placeholder),
+            placeholder = datePlaceholder,
             supportingText = stringResource(R.string.form_birth_date_hint),
             clearLabel = stringResource(R.string.form_date_clear),
-            onPick = { showDatePicker = true },
+            onPick = {
+                onDatePickerOpened()
+                showDatePicker = true
+            },
             onClear = { onTanggalChange(null) },
+            errorText = fieldErrorText(state.dateError),
+            accessibilityDescription = stringResource(
+                R.string.form_birth_date_field_description,
+                if (state.tanggalLahir != null) dateText else datePlaceholder,
+            ),
         )
 
         if (state.isEdit) {
@@ -317,6 +331,7 @@ private fun FormContent(
     if (showDatePicker) {
         DatePickerModal(
             initialDate = state.tanggalLahir,
+            maxDate = state.today,
             onDismiss = { showDatePicker = false },
             onConfirm = { date ->
                 onTanggalChange(date)
@@ -330,22 +345,30 @@ private fun FormContent(
 @Composable
 private fun DatePickerModal(
     initialDate: LocalDate?,
+    maxDate: LocalDate,
     onDismiss: () -> Unit,
     onConfirm: (LocalDate?) -> Unit,
 ) {
-    val initialMillis = initialDate
-        ?.atStartOfDay(ZoneOffset.UTC)
-        ?.toInstant()
-        ?.toEpochMilli()
-    val pickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
+    val selectableDates = remember(maxDate) {
+        object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean =
+                !TernakDates.fromUtcMillis(utcTimeMillis).isAfter(maxDate)
+
+            override fun isSelectableYear(year: Int): Boolean = year <= maxDate.year
+        }
+    }
+    val pickerState = rememberDatePickerState(
+        initialSelectedDateMillis = initialDate?.let(TernakDates::toUtcMillis),
+        initialDisplayedMonthMillis = TernakDates.toUtcMillis(initialDate ?: maxDate),
+        yearRange = 1900..maxDate.year,
+        selectableDates = selectableDates,
+    )
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(
                 onClick = {
-                    val date = pickerState.selectedDateMillis?.let { millis ->
-                        Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
-                    }
+                    val date = pickerState.selectedDateMillis?.let(TernakDates::fromUtcMillis)
                     onConfirm(date)
                 },
             ) {
@@ -496,6 +519,8 @@ private fun fieldErrorText(error: FormFieldError?): String? = when (error) {
     FormFieldError.PRICE_INVALID -> stringResource(R.string.form_error_price_invalid)
     FormFieldError.PRICE_NOT_POSITIVE -> stringResource(R.string.form_error_price_positive)
     FormFieldError.PRICE_TOO_LARGE -> stringResource(R.string.form_error_price_too_large)
+    FormFieldError.DATE_IN_FUTURE -> stringResource(R.string.form_error_birth_date_future)
+    FormFieldError.DATE_SERVER_REJECTED -> stringResource(R.string.form_error_birth_date_server)
     FormFieldError.TYPE_REQUIRED,
     null -> null
 }

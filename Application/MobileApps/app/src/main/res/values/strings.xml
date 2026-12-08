@@ -114,8 +114,9 @@
     <string name="form_price_label">Harga</string>
     <string name="form_price_placeholder">18500000</string>
     <string name="form_birth_date_label">Tanggal lahir (opsional)</string>
-    <string name="form_birth_date_hint">Kosongkan jika tanggal lahir belum dicatat</string>
+    <string name="form_birth_date_hint">Kosongkan jika belum dicatat. Tanggal tidak boleh melewati hari ini.</string>
     <string name="form_birth_date_placeholder">Pilih tanggal lahir</string>
+    <string name="form_birth_date_field_description">Tanggal lahir: %1$s. Pilih tanggal, maksimal hari ini.</string>
     <string name="form_status_label">Status</string>
     <string name="form_save">Simpan</string>
     <string name="form_save_changes">Simpan perubahan</string>
@@ -131,6 +132,8 @@
     <string name="form_error_price_invalid">Masukkan harga dalam angka yang valid.</string>
     <string name="form_error_price_positive">Harga harus lebih besar dari 0.</string>
     <string name="form_error_price_too_large">Harga melebihi batas yang didukung.</string>
+    <string name="form_error_birth_date_future">Tanggal lahir tidak boleh melewati hari ini.</string>
+    <string name="form_error_birth_date_server">Tanggal lahir ditolak oleh server. Periksa kembali tanggalnya.</string>
     <string name="form_back_add_description">Kembali ke katalog</string>
     <string name="form_back_edit_description">Kembali ke detail ternak</string>
     <string name="form_date_pick">Pilih</string>

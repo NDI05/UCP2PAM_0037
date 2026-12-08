@@ -472,6 +472,7 @@ fun DateField(
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
     errorText: String? = null,
+    accessibilityDescription: String? = null,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         FieldLabel(text = label)
@@ -511,7 +512,8 @@ fun DateField(
                     .clickable(onClick = onPick)
                     .clearAndSetSemantics {
                         role = Role.Button
-                        contentDescription = if (hasValue) valueText else placeholder
+                        this.contentDescription = accessibilityDescription
+                            ?: if (hasValue) valueText else placeholder
                         onClick {
                             onPick()
                             true

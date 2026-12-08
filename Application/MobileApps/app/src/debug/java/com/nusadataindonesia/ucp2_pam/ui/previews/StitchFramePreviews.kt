@@ -460,6 +460,7 @@ private fun PreviewForm(state: HewanFormUiState) {
         onJenisLainnyaChange = {},
         onHargaChange = {},
         onTanggalChange = {},
+        onDatePickerOpened = {},
         onStatusChange = {},
         onRetryLoad = {},
         onSubmit = {},
