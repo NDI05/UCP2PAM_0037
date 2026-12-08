@@ -121,6 +121,29 @@ class HewanFormViewModelTest {
         }
 
     @Test
+    fun `retrying submit clears a previous server date error`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            repository.tambahResult = DataResult.Failure(
+                kind = FailureKind.VALIDATION,
+                hewanFieldErrors = mapOf(
+                    HewanField.TANGGAL_LAHIR to "Tanggal lahir tidak boleh melewati hari ini",
+                ),
+            )
+            fillValidForm()
+            viewModel.onTanggalChange(today)
+            viewModel.submit()
+            advanceUntilIdle()
+            assertEquals(FormFieldError.DATE_SERVER_REJECTED, viewModel.state.value.dateError)
+
+            repository.tambahResult = DataResult.Success(Unit)
+            viewModel.submit()
+            advanceUntilIdle()
+
+            assertNull(viewModel.state.value.dateError)
+            assertFalse(viewModel.state.value.saveFailed)
+        }
+
+    @Test
     fun `changing the date clears a previous date error`() {
         fillValidForm()
         viewModel.onTanggalChange(today.plusDays(1))

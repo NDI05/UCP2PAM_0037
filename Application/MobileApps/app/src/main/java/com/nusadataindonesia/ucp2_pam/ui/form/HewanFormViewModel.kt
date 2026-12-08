@@ -169,7 +169,12 @@ class HewanFormViewModel(
             today = today,
         ) ?: return
 
-        _state.value = current.copy(today = today, isSaving = true, saveFailed = false)
+        _state.value = current.copy(
+            today = today,
+            dateError = null,
+            isSaving = true,
+            saveFailed = false,
+        )
         saveJob = viewModelScope.launch {
             val result = if (mode == FormMode.ADD) {
                 repository.tambah(input)
