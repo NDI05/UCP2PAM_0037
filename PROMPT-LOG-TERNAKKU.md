@@ -20,6 +20,10 @@ Log ini memuat teks lengkap prompt yang dipakai untuk mengerjakan proyek atau su
 | [P-019](#p-019-implementasi-alur-registrasi-android) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | DeepSeek V4.1 Flash Free | Role Mobile di OpenCode, model tujuan default sesi |
 | [P-020](#p-020-verifikasi-kontrak-registrasi-backend) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | DeepSeek V4.1 Flash Free | Role Backend di OpenCode, model tujuan default sesi |
 | [P-021](#p-021-kontrak-final-registrasi-untuk-mobile) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | DeepSeek V4.1 Flash Free | Role Mobile di OpenCode, model tujuan default sesi |
+| [P-022](#p-022-kepemilikan-katalog-dan-batas-tanggal-lahir) | 8 Desember 2026 | Prompt dari Pemilik Proyek | Pemilik proyek | — | PM TernakKu |
+| [P-023](#p-023-migrasi-kepemilikan-hewan) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | DeepSeek V4.1 Flash Free | Role Database di OpenCode, model tujuan default sesi |
+| [P-024](#p-024-pembatasan-katalog-dan-validasi-tanggal-backend) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | DeepSeek V4.1 Flash Free | Role Backend di OpenCode, model tujuan default sesi |
+| [P-025](#p-025-kepemilikan-katalog-dan-tanggal-di-android) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | DeepSeek V4.1 Flash Free | Role Mobile di OpenCode, model tujuan default sesi |
 
 ## P-001 Permintaan proyek
 
@@ -505,6 +509,273 @@ Bukti visual tersimpan di `/private/tmp/ternakku-live.wXetwz/pm-proof/daftar.png
 
 - Subagen Role Mobile berhenti karena batas penggunaan model gratis setelah menyelesaikan 9 commit; PM menyelesaikan review, pengujian, dan penerimaan.
 - Akun sintetis `pmui1796718918@example.test` dan `pmreg1796718758@example.test` tetap tersimpan di MySQL terisolasi dengan kata sandi ter-hash sebagai bukti persistensi. Data perangkat dibersihkan dan aplikasi dikembalikan ke layar Masuk.
+
+## P-022 Kepemilikan katalog dan batas tanggal lahir
+
+**Prompt dari Pemilik Proyek** · Pemilik proyek → PM TernakKu
+
+**Tanggal** 8 Desember 2026
+
+**Tujuan** Mewajibkan kepemilikan per akun pada katalog dan membatasi tanggal lahir sampai hari ini menurut Asia/Jakarta.
+
+**Status** Dikerjakan melalui P-023, P-024, P-025, dan Role QA setelah integrasi.
+
+```text
+Kamu adalah PM TernakKu. Selesaikan dua revisi berikut sampai teruji dengan Android, Express, dan MySQL nyata.
+
+1. Setiap ternak di katalog dimiliki satu akun. Pengguna A hanya boleh melihat dan mengubah katalog miliknya. Pengguna B tidak boleh membuka, mengubah, atau menghapus ternak milik A, termasuk ketika B mengetahui ID ternaknya.
+2. Tanggal lahir tetap opsional. Jika diisi, tanggal paling akhir yang boleh dipilih atau disimpan adalah hari ini menurut zona waktu Asia/Jakarta.
+
+WAJIB MENGGUNAKAN SUBAGEN
+
+Jalankan subagen Role Database, Role Backend, dan Role Mobile secara paralel. Jalankan subagen Role QA setelah versi terintegrasi siap. Sebelum mengirim setiap penugasan, catat teks utuhnya langsung di PROMPT-LOG-TERNAKKU.md, dengan label “Prompt dari Agent”, peran, model aktual penulis, dan penerima. Catat hanya prompt yang benar-benar digunakan atau dikirim. Gunakan satu file log tersebut.
+
+Cek Git dan pekerjaan yang sedang berjalan sebelum mengubah kode. Pertahankan perubahan registrasi yang sudah ada. Database dan Backend bekerja pada branch kerja yang akhirnya masuk ke backend. Mobile bekerja pada main. Pisahkan perubahan dan staging antaragen. Setiap kelompok perubahan yang koheren wajib mendapat commit parsial beserta bukti pemeriksaan. Gunakan commit dari pekerjaan nyata untuk memenuhi target jumlah commit.
+
+SUBAGEN ROLE DATABASE
+
+- Tambahkan relasi satu-ke-banyak dari Account ke Hewan. Setiap Hewan memiliki foreign key akun bertipe sama dengan primary key Account, serta indeks yang mendukung pencarian berdasarkan pemilik. Selaraskan nama kolom dan aturan foreign key dengan Role Backend sebelum implementasi.
+- Siapkan migrasi yang bisa dijalankan pada MySQL baru maupun database yang sudah dipakai. Uji pada database lokal terisolasi dengan data sintetis. Jika ada data lama tanpa pemilik, laporkan jumlahnya dan hanya isi pemilik berdasarkan pemetaan yang dapat dibuktikan. Data tanpa pemilik terverifikasi tidak boleh ditampilkan kepada pengguna mana pun. Jangan menghapus atau membagikan data lama. Terapkan NOT NULL setelah data lama yang masih diperlukan mendapat pemilik yang sah. Database baru harus langsung mewajibkan pemilik.
+- Gunakan dua akun sintetis untuk membuktikan relasi. Laporkan perubahan skema, kondisi data lama, langkah migrasi, dan hash commit.
+
+SUBAGEN ROLE BACKEND
+
+- Ambil ID akun yang sudah diverifikasi middleware JWT sebagai identitas pemilik. Saat membuat ternak, isi pemilik dari sesi terautentikasi. Payload aplikasi tidak boleh menentukan atau mengganti pemilik.
+- Batasi semua operasi daftar, detail, ubah, dan hapus berdasarkan pemilik. Untuk detail, ubah, dan hapus, sertakan ID ternak serta ID pemilik pada query yang menjalankan operasi. Kembalikan 404 ketika ID tidak ditemukan di katalog pengguna tersebut, termasuk ketika ID itu dimiliki akun lain. Pastikan respons dan hitungan daftar hanya memuat data milik akun aktif.
+- Pada POST dan PUT, validasi tanggal lahir sebagai tanggal kalender YYYY-MM-DD atau null. Terima hari ini dan tanggal lampau, serta tolak tanggal mendatang dengan 400 dan pesan validasi yang dapat dipetakan ke field tanggal lahir. Jika PUT mendukung pembaruan sebagian, field tanggal yang tidak dikirim harus mempertahankan nilai sebelumnya.
+- Kirim kontrak ke Role Mobile seawal mungkin, termasuk payload, perilaku 404, dan bentuk error tanggal. Jalankan tes terhadap MySQL nyata untuk akun A dan B, termasuk percobaan B membaca, mengubah, atau menghapus ID milik A. Pertahankan alur registrasi dan login yang sudah ada. Commit per kelompok, misalnya pembatasan akses berdasarkan pemilik, validasi tanggal, dan tes regresi.
+
+SUBAGEN ROLE MOBILE
+
+- Pertahankan alur Masuk, Daftar, Katalog, Detail, Tambah, dan Edit. Gunakan sesi akun aktif untuk mengakses API, tanpa field pemilik dalam payload. Saat logout atau pindah akun, bersihkan state katalog, detail, dan hasil pencarian dari sesi sebelumnya sebelum membuka katalog akun baru. Tangani 404 dengan state “Data ternak tidak ditemukan”.
+- Pada Tambah dan Edit, pemilih tanggal harus mengizinkan hari ini dan tanggal lampau. Tanggal mendatang tidak bisa dipilih. Tambahkan juga validasi sebelum simpan untuk input yang melewati pemilih tanggal. Pertahankan format tanggal kalender tanpa pergeseran hari akibat konversi timestamp. Jika API menolak tanggal, tampilkan error di field dan pertahankan isian lain.
+- Simpan label serta pesan validasi di resource Android. Uji tanggal kosong, kemarin, hari ini, besok, dan pergantian akun A ke B. Jalankan build, unit test, lint, Gradle Sync, dan Run dari Android Studio pada Xiaomi via ADB. Buat commit parsial sesuai perubahan yang benar-benar dikerjakan.
+
+SUBAGEN ROLE QA DAN PENERIMAAN PM
+
+- Pada API dan Xiaomi, gunakan dua akun sintetis. A membuat ternak, lalu B login dan melihat katalog miliknya sendiri. Uji juga melalui API bahwa B tidak dapat membuka, mengedit, atau menghapus ternak A walaupun mengetahui ID-nya. Konfirmasi data A tetap utuh.
+- Uji tanggal kosong, kemarin, hari ini, dan besok pada Tambah dan Edit. Uji langsung lewat API agar larangan tanggal mendatang tetap berlaku walaupun validasi Android dilewati. Periksa batas hari menurut Asia/Jakarta.
+- Catat hasil per skenario, hash commit tiap role, dan penghambat pada log prompt. Nyatakan revisi selesai setelah pembatasan akses lintas akun dan validasi tanggal lulus di backend serta alur utama berhasil dari Android.
+```
+
+## P-023 Migrasi kepemilikan hewan
+
+**Prompt dari Agent** · PM TernakKu (DeepSeek V4.1 Flash Free) → Role Database di OpenCode, model tujuan default sesi
+
+**Tanggal** 8 Desember 2026
+
+**Tujuan** Menambah foreign key dan indeks pemilik, serta migrasi aman untuk database baru dan lama.
+
+**Status** Dikirim bersama P-024 dan P-025.
+
+```text
+Kamu Role Database TernakKu. Kerja di worktree /Users/user/.codex/worktrees/ternakku-db-ownership/ucp2_pertemuan_ketigabelas pada branch db-ownership yang dibuat dari backend 88080ab. Scope hanya Application/Back-End/database/ (migrasi, bootstrap, finalisasi, dokumentasi, dan skrip verifikasi). Jangan mengubah src/, test/, README utama, Application/MobileApps/, branch main, atau PROMPT-LOG-TERNAKKU.md. Branch ini akan di-merge ke backend.
+
+Konteks: MySQL terisolasi aktif di 127.0.0.1:3307. Kredensial admin ada di /private/tmp/ternakku-live.wXetwz/mysql/admin.cnf dan aplikasi di app.cnf; skema live adalah ternakku_dev. Jangan menghentikan atau membuat ulang instance live. Skema Hewans.id adalah INT; Accounts.id adalah CHAR(36) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin. Saat ini Hewans berisi 2 baris lama tanpa pemilik dan Accounts berisi beberapa akun sintetis. Baca database/README.md, model Sequelize, dan test sebelum menulis.
+
+Kontrak yang harus diselaraskan dengan Role Backend:
+- Tambah kolom account_id bertipe sama dengan Accounts.id (CHAR(36) BINARY/utf8mb4_bin), foreign key ke Accounts(id) dengan ON DELETE RESTRICT dan ON UPDATE CASCADE, serta indeks idx_Hewans_account_id.
+- Database baru wajib account_id NOT NULL sejak awal.
+- Database lama: tambah kolom nullable terlebih dahulu, lalu backfill hanya baris yang pemiliknya dapat dibuktikan. Contoh bukti yang sah: pada createdAt baris hanya satu akun yang sudah ada dan tidak ada akun terhapus. Baris yang tidak dapat dibuktikan tetap NULL, tidak boleh ditampilkan API, tidak dihapus, dan tidak dibagikan. Sediakan langkah finalisasi NOT NULL yang hanya dijalankan setelah tidak ada NULL.
+- Migrasi harus idempotent, aman dijalankan ulang, dan tidak memakai sequelize.sync({ alter }).
+
+Tugas:
+1. Buat migrasi SQL/JS yang bisa dijalankan pada MySQL baru maupun database lama. Sertakan backup logis atau tabel arsip bila perlu; jangan menghapus data lama.
+2. Uji pada skema/salinan sementara: (a) database baru langsung NOT NULL + FK + indeks; (b) database lama dengan data sintetis, termasuk baris yang dapat dipetakan dan yang tidak; verifikasi backfill, jumlah NULL, FK menolak account_id tak dikenal, dan ON DELETE RESTRICT menolak penghapusan akun yang memiliki ternak.
+3. Terapkan migrasi ke live ternakku_dev setelah aman, lalu laporkan jumlah baris, mapping yang dipakai, dan sisa NULL. Tulis ringkasan siap ke /private/tmp/ternakku-live.wXetwz/db-ownership-ready agar PM dapat meneruskan ke Role Backend.
+4. Buat minimal 2 commit nyata dan koheren, misalnya migrasi dan bootstrap/finalisasi, lalu dokumentasi serta skrip verifikasi. Stage hanya file dalam scope. Jangan commit kosong atau kosmetik.
+5. Laporkan hash tiap commit, perintah yang dijalankan, hasil uji, skema akhir, dan kendala.
+```
+
+## P-024 Pembatasan katalog dan validasi tanggal backend
+
+**Prompt dari Agent** · PM TernakKu (DeepSeek V4.1 Flash Free) → Role Backend di OpenCode, model tujuan default sesi
+
+**Tanggal** 8 Desember 2026
+
+**Tujuan** Mengambil pemilik dari JWT, membatasi semua operasi katalog, dan menolak tanggal lahir mendatang.
+
+**Status** Dikirim bersama P-023 dan P-025.
+
+```text
+Kamu Role Backend TernakKu. Kerja di worktree /Users/user/.codex/worktrees/ternakku-backend/ucp2_pertemuan_ketigabelas pada branch backend di commit 88080ab. Scope hanya Application/Back-End/src/, Application/Back-End/test/, dan README backend. Jangan mengubah Application/Back-End/database/ karena itu milik Role Database, jangan mengubah Application/MobileApps/, branch main, atau PROMPT-LOG-TERNAKKU.md.
+
+Konteks: Role Database sedang menambahkan kolom account_id (CHAR(36), FK ke Accounts.id, indeks) pada skema live ternakku_dev. Jika kolom belum ada saat kamu mulai, tulis kode dan tes terlebih dahulu; PM akan memberi tahu ketika migrasi live siap dan kamu harus menjalankan ulang tes. Jangan membuat migrasi tandingan dan jangan memakai sequelize.sync({ alter }). API memakai Express, Sequelize, MySQL, JWT; token login berisi id akun yang sudah diverifikasi middleware.
+
+Kontrak yang harus diterapkan:
+- Ambil owner dari req.user.id. Saat POST, isi account_id dari sesi setelah matchedData; payload account_id/owner tidak boleh menentukan atau mengganti pemilik.
+- Semua daftar, detail, ubah, dan hapus harus memfilter account_id pemilik. Query detail/ubah/hapus wajib memakai id ternak dan account_id sekaligus. Kembalikan 404 bila id tidak ada di katalog pengguna, termasuk bila id dimiliki akun lain. Daftar hanya memuat data akun aktif.
+- POST dan PUT memvalidasi tanggal_lahir sebagai tanggal kalender YYYY-MM-DD atau null. Hari ini dan tanggal lampau diterima; tanggal mendatang ditolak 400 dengan errors[].field bernilai tanggal_lahir. Hari ini dihitung dengan zona Asia/Jakarta, bukan zona server. PUT parsial yang tidak mengirim tanggal_lahir harus mempertahankan nilai lama; null harus mengosongkan.
+- Pertahankan registrasi, login, dan seluruh perilaku lama yang sudah lulus.
+
+Tugas:
+1. Tambahkan asosiasi Account.hasMany(Hewan) dan Hewan.belongsTo(Account) dengan foreign key account_id yang sesuai migrasi. Pastikan model baru kompatibel dengan database baru dan database lama yang sudah dimigrasi.
+2. Terapkan owner pada controller/service. Jangan mengizinkan payload mengganti account_id. Pastikan respons tidak membocorkan data akun lain.
+3. Tambahkan validasi tanggal dengan pesan yang dapat dipetakan Mobile ke field tanggal lahir. Tangani format tidak valid, tanggal kalender tidak ada, hari ini, kemarin, besok, dan null.
+4. Tambah/perkuat tes integrasi MySQL nyata dengan dua akun A dan B: A membuat ternak; daftar A memuat, daftar B tidak; B GET/PUT/DELETE id milik A menghasilkan 404 dan data A tetap utuh; payload owner diabaikan; tanggal hari ini dan kemarin diterima, besok ditolak 400 per field; PUT tanpa tanggal mempertahankan nilai, PUT null mengosongkan; registrasi dan login tetap lulus. Bersihkan akun dan hewan sintetis.
+5. Jalankan npm test dengan TERNAKKU_ENV_FILE=/private/tmp/ternakku-live.wXetwz/backend.env setelah migrasi siap. Laporkan kontrak ke PM seawal mungkin: payload, 404 lintas pemilik, dan bentuk error tanggal_lahir.
+6. Buat minimal 3 commit nyata dan koheren, misalnya asosiasi/model, pembatasan owner, validasi tanggal, dan tes regresi. Jangan commit kosong atau kosmetik. Laporkan hash, hasil tes, dan kendala.
+```
+
+## P-025 Kepemilikan katalog dan tanggal di Android
+
+**Prompt dari Agent** · PM TernakKu (DeepSeek V4.1 Flash Free) → Role Mobile di OpenCode, model tujuan default sesi
+
+**Tanggal** 8 Desember 2026
+
+**Tujuan** Membersihkan state antar-akun, menangani 404, dan membatasi pemilih serta validasi tanggal lahir di Android.
+
+**Status** Dikirim bersama P-023 dan P-024.
+
+```text
+Kamu Role Mobile TernakKu. Kerja di workspace utama /Users/user/Documents/Kuliah/SEMESTER-V/PAM/ucp2_pertemuan_ketigabelas pada branch main. Scope hanya Application/MobileApps/. Jangan mengubah Application/Back-End/, branch backend/db-ownership, atau PROMPT-LOG-TERNAKKU.md. Pertahankan seluruh alur registrasi, login, katalog, detail, tambah, edit, dan hapus yang sudah ada.
+
+Konteks: API sudah memakai Bearer token. Backend akan membatasi katalog berdasarkan pemilik dari token. Payload HewanInput tidak boleh memuat account_id atau field pemilik. Katalog dan detail saat ini sudah menangani FailureKind.NOT_FOUND; pastikan state 404 tetap “Data ternak tidak ditemukan” untuk ID yang bukan milik akun aktif.
+
+Tugas:
+1. Pastikan akses API selalu memakai sesi akun aktif dan payload tambah/ubah hanya nama, jenis, harga, status, tanggal_lahir. Jangan menambahkan field pemilik.
+2. Bersihkan state katalog, detail, dan hasil pencarian saat logout atau pergantian akun. Recreate NavHost berdasarkan identitas sesi/akun, bukan hanya boolean authenticated, agar akun B tidak mewarisi daftar, detail, atau query akun A. Tambahkan tes yang membuktikan state lama tidak dipakai setelah akun berubah.
+3. Pada Tambah dan Edit, batasi pemilih tanggal maksimal hari ini menurut Asia/Jakarta. Tanggal lampau dan hari ini dapat dipilih; besok tidak. Tambahkan validasi sebelum simpan untuk input yang melewati pemilih tanggal. Pertahankan LocalDate dan format YYYY-MM-DD tanpa konversi timestamp yang dapat menggeser hari.
+4. Jika API mengembalikan 400 dengan errors[].field tanggal_lahir, tampilkan error di field tanggal dan pertahankan isian lain. Jangan menampilkan error tanggal sebagai banner umum.
+5. Simpan semua label, pesan validasi, dan deskripsi aksesibilitas baru di strings.xml. Tambah tes unit untuk tanggal kosong, kemarin, hari ini, besok, repositori yang memetakan 400 tanggal, dan pergantian akun A ke B.
+6. Jalankan build debug/release, unit test, lint, serta Sync dan Run Android Studio pada Xiaomi serial 105397ba0507 via ADB. Jika backend terintegrasi belum siap, selesaikan kode dan tes lokal lalu laporkan bagian perangkat yang menunggu PM/QA; jangan mengklaim pengujian yang belum dilakukan.
+7. Buat commit parsial sesuai pekerjaan nyata, minimal 4 commit koheren (misalnya state sesi, validasi/pemilih tanggal, pemetaan error API, tes). Jangan commit kosong atau kosmetik. Laporkan hash, hasil tes, bukti perangkat, dan kendala.
+```
+
+## P-023b Lanjutan migrasi kepemilikan setelah koneksi putus
+
+**Prompt dari Agent** · PM TernakKu (DeepSeek V4.1 Flash Free) → Role Database di OpenCode, model tujuan default sesi
+
+**Tanggal** 8 Desember 2026
+
+**Tujuan** Melanjutkan P-023 yang berhenti karena `ECONNRESET`; worktree `db-ownership` masih bersih di `88080ab`.
+
+**Status** Dikirim sebagai lanjutan sesi Role Database.
+
+```text
+Lanjutkan P-023. Sesi sebelumnya berhenti karena ECONNRESET dan worktree /Users/user/.codex/worktrees/ternakku-db-ownership/ucp2_pertemuan_ketigabelas masih bersih di 88080ab. Kamu sudah mendekode binlog ke /private/tmp/ternakku-live.wXetwz/db-ownership-work/. Sekarang implementasikan dan selesaikan seluruh scope P-023: migrasi SQL/JS idempotent untuk MySQL baru dan lama, bootstrap/finalisasi NOT NULL, uji pada skema sementara, terapkan ke live ternakku_dev, lalu tulis /private/tmp/ternakku-live.wXetwz/db-ownership-ready. Backfill hanya baris yang terbukti; jangan hapus atau bagikan data lama; jangan ubah src/, test/, README utama, MobileApps, atau PROMPT-LOG-TERNAKKU.md. Buat commit nyata dan laporkan hash, hasil uji, skema akhir, jumlah NULL, dan kendala.
+```
+
+## P-025b Lanjutan pekerjaan Mobile setelah batas kuota
+
+**Prompt dari Agent** · PM TernakKu (DeepSeek V4.1 Flash Free) → Role Mobile di OpenCode, model tujuan default sesi
+
+**Tanggal** 8 Desember 2026
+
+**Tujuan** Melanjutkan P-025 yang berhenti karena batas kuota model; `main` masih bersih di `235c0a3`.
+
+**Status** Dikirim sebagai lanjutan sesi Role Mobile.
+
+```text
+Lanjutkan P-025. Sesi sebelumnya berhenti karena batas kuota model dan branch main masih bersih di 235c0a3, jadi belum ada perubahan Mobile yang perlu diselamatkan. Kerjakan ulang seluruh scope P-025 sekarang: state sesi/akun yang tidak mewarisi katalog, detail, atau pencarian; 404 “Data ternak tidak ditemukan”; date picker maksimal hari ini Asia/Jakarta; validasi sebelum simpan; error API tanggal_lahir per field; string resource; tes unit; build, test, lint, Sync dan Run di Xiaomi serial 105397ba0507 via ADB bila backend siap. Scope hanya Application/MobileApps/, jangan ubah Back-End atau log. Buat minimal 4 commit nyata dan laporkan hash, hasil, bukti perangkat, serta kendala.
+```
+
+## P-026 QA kepemilikan dan tanggal terintegrasi
+
+**Prompt dari Agent** · PM TernakKu (DeepSeek V4.1 Flash Free) → Role QA di OpenCode, model tujuan default sesi
+
+**Tanggal** 8 Desember 2026
+
+**Tujuan** Memverifikasi versi terintegrasi lewat API dan Xiaomi: isolasi katalog dua akun, 404 lintas pemilik, dan batas tanggal lahir Asia/Jakarta.
+
+**Status** Dikirim setelah Backend di-merge dan Mobile di-commit.
+
+```text
+Kamu Role QA TernakKu. Jangan mengubah kode, commit, branch, atau data lama. Verifikasi versi terintegrasi berikut:
+
+- Backend: branch backend di f2bda35 (origin/backend), Express berjalan di http://127.0.0.1:3087 dengan kode terbaru. MySQL live ternakku_dev sudah memiliki Hewans.account_id, idx_Hewans_account_id, dan FK RESTRICT/CASCADE. Dua baris lama (id 17 dan 19) sengaja NULL dan tidak boleh diubah, dihapus, atau ditampilkan.
+- Mobile: branch main di 5898f2e, APK debug sudah dipasang di Xiaomi 21061119AG serial 105397ba0507. `adb reverse tcp:3087 tcp:3087` aktif. Base URL debug http://127.0.0.1:3087/.
+- Dokumen kontrak: Application/Back-End/README.md, Application/Back-End/database/README.md, dan commit Mobile 74cebc7, 1078a77, 24fdfab, 5898f2e.
+- Jangan memakai akun legacy. Buat dua akun sintetis baru dengan awalan qa-p026- (A dan B), lalu bersihkan hewan dan akun tersebut lewat SQL admin di akhir. Jangan menyentuh akun atau hewan lain.
+
+Uji API (catat status dan body ringkas):
+1. Registrasi dan login A serta B; pastikan alur registrasi lama tetap 201/200.
+2. A POST ternak dengan tanggal kosong/null, kemarin, hari ini, dan besok. Hari ini menurut Asia/Jakarta harus 201; besok harus 400 dengan errors[].field=tanggal_lahir.
+3. A POST dengan account_id/owner milik B di body; pastikan kepemilikan tetap A dan respons tidak memuat account_id.
+4. Daftar A memuat ternak A; daftar B kosong dan tidak memuat ternak A.
+5. B GET, PUT, dan DELETE id ternak A; ketiganya 404. Setelah itu GET A membuktikan data A utuh.
+6. A PUT tanpa tanggal_lahir mempertahankan nilai; PUT null mengosongkan; PUT tanggal besok 400 per field.
+7. Pastikan hitungan/daftar tidak memuat id 17 atau 19.
+
+Uji Xiaomi:
+1. Pastikan aplikasi terpasang, diluncurkan, dan login A berhasil.
+2. Katalog A hanya memuat ternak A. Buka detail dan form Edit; tanggal lahir tampil tanpa pergeseran hari.
+3. Tambah ternak dengan tanggal kosong, kemarin, dan hari ini. Buka pemilih tanggal: hari ini dan tanggal lampau dapat dipilih, besok tidak dapat dipilih. Validasi sebelum simpan menolak besok bila input melewati pemilih.
+4. Logout dari A, login B. Pastikan katalog, detail, dan hasil pencarian A tidak terbawa; katalog B hanya milik B atau kosong.
+5. Dari B, buka ID ternak A melalui alur yang memungkinkan (misalnya deep link/back stack bila tersedia); state harus “Data ternak tidak ditemukan” dan bukan data A.
+6. Periksa date picker dan pesan error memakai teks resource Android, bukan hardcoded.
+7. Jika API menolak tanggal, pastikan error tampil di field tanggal dan isian lain tetap.
+
+Laporkan per skenario PASS/FAIL, perintah yang dijalankan, bukti UI/API ringkas, hash commit tiap role, dan penghambat. Jangan mengklaim pengujian yang tidak dijalankan. Role QA tidak menulis PROMPT-LOG; PM akan mencatat hasilnya.
+```
+
+## P-025c Penghentian interaksi perangkat Mobile
+
+**Prompt dari Agent** · PM TernakKu (DeepSeek V4.1 Flash Free) → Role Mobile di OpenCode, model tujuan default sesi
+
+**Tanggal** 8 Desember 2026
+
+**Tujuan** Menghentikan tabrakan ADB dengan sesi Role QA yang memakai Xiaomi yang sama; Mobile menyelesaikan kode dan build saja.
+
+**Status** Dikirim sebagai lanjutan sesi Role Mobile.
+
+```text
+PM di sini. Sesi Role QA juga sedang aktif dan memakai Xiaomi serial 105397ba0507 yang sama, sehingga perintah ADB kita bertabrakan (layar login terisi email PM, Chrome terbuka, dsb.). Hentikan semua interaksi perangkat ADB sekarang. Jangan install, pm clear, input, atau launch aplikasi lagi. Selesaikan hanya pekerjaan kode: pastikan perubahan b31cb6e sudah final, jalankan unit test + lint + assembleDebug/assembleRelease via Gradle, lalu laporkan hash commit, status build/test, dan file yang berubah. Jangan commit PROMPT-LOG-TERNAKKU.md. PM akan membangun ulang dan memasang APK final, lalu menjalankan acceptance di perangkat. Jika sudah selesai, langsung berikan laporan akhir dan keluar.
+```
+
+## P-026b Penghentian interaksi perangkat QA
+
+**Prompt dari Agent** · PM TernakKu (DeepSeek V4.1 Flash Free) → Role QA di OpenCode, model tujuan default sesi
+
+**Tanggal** 8 Desember 2026
+
+**Tujuan** Menghentikan tabrakan ADB dengan PM dan Role Mobile; QA hanya menyelesaikan verifikasi API.
+
+**Status** Dikirim sebagai lanjutan sesi Role QA.
+
+```text
+PM di sini. Role Mobile masih menyelesaikan commit terbaru b31cb6e dan PM juga memakai Xiaomi serial 105397ba0507, sehingga interaksi ADB bertabrakan (email PM masuk ke layar login Anda, Chrome terbuka, dsb.). Hentikan semua interaksi perangkat ADB sekarang: jangan pm clear, input, install, launch, atau screenshot lagi. PM akan menjalankan seluruh uji Xiaomi pada APK final. Tugas Anda sekarang hanya verifikasi API yang belum selesai, memakai akun qa-p026-a-1649 / qa-p026-b-1649 yang sudah Anda buat; jangan membuat akun baru. Fokus: registrasi/login, daftar A vs B, payload owner, GET/PUT/DELETE lintas pemilik 404, tanggal null/kemarin/hari ini/besok, PUT preserve/null/reject, dan pastikan id 17/19 tidak muncul. Catat PASS/FAIL + status/body ringkas. JANGAN menghapus akun atau data apa pun; PM akan membersihkan semuanya setelah laporan Anda. Jangan mengubah kode/commit. Setelah selesai, laporkan hasil API, hash commit yang diverifikasi, dan berhenti.
+```
+
+## Hasil pelaksanaan
+
+### P-023 Role Database
+
+- Commit: `883bce0` migrasi dan uji terisolasi, `3f67a26` dokumentasi dan hasil live.
+- Berkas: `database/migrate-hewan-ownership.sh`, `database/test-hewan-ownership.sh`, `database/README.md`.
+- Uji terisolasi lulus: database baru langsung `NOT NULL`, indeks `idx_Hewans_account_id`, FK `RESTRICT/CASCADE`, pemilik tak dikenal ditolak, akun pemilik tidak bisa dihapus, perubahan ID akun ter-cascade, backfill hanya baris yang dipetakan, finalisasi menolak selama ada `NULL`.
+- Live `ternakku_dev`: `account_id` bertipe `char(36)`, nullable, indeks dan FK terpasang. Dari 2 baris lama, 0 berhasil dipetakan dan 2 tetap `NULL`.
+- Alasan tidak ada backfill: hewan `17` dibuat saat `ternakku-android-9fb0627e` dan `suksesmob1796718174` sama-sama ada, sedangkan akun kedua dihapus pukul 08:29:05; hewan `19` dibuat saat empat akun sudah ada. Keduanya tidak dapat dibuktikan dan tetap tersembunyi dari API.
+- Ringkasan siap: `/private/tmp/ternakku-live.wXetwz/db-ownership-ready`.
+
+### P-024 Role Backend
+
+- Commit: `52f023c` asosiasi, `577f7a5` pembatasan pemilik, `4ba8191` validasi tanggal, `0413700` tes integrasi, `1254f4e` dokumentasi, `30bc147` penyelarasan FK `RESTRICT` dan `NOT NULL` hasil integrasi.
+- Merge Database: `f2bda35`.
+- `npm test` dengan `TERNAKKU_ENV_FILE=/private/tmp/ternakku-live.wXetwz/backend.env`: 23 lulus, 0 gagal.
+- Smoke test API dua akun: daftar B kosong, B GET/PUT/DELETE ID A menghasilkan 404, data A utuh, payload pemilik diabaikan, tanggal besok ditolak 400 pada `tanggal_lahir`, PUT tanpa tanggal mempertahankan nilai, PUT `null` mengosongkan.
+- Branch `backend` sudah di-push ke `origin/backend` pada `f2bda35`.
+- Express terintegrasi berjalan di `127.0.0.1:3087` dengan kode baru.
+
+### P-025 Role Mobile
+
+- Commit final: `74cebc7` reset state antar-akun, `1078a77` pemetaan error tanggal API, `24fdfab` aturan tanggal Asia/Jakarta, `5898f2e` date picker dan validasi form, `b31cb6e` pembersihan error tanggal server saat submit ulang.
+- Build final `b31cb6e`: `BUILD SUCCESSFUL` untuk `testDebugUnitTest`, `lintDebug`, `assembleDebug`, dan `assembleRelease`; 89 unit test lulus tanpa kegagalan; lint 0 error (17 warning versi dependensi/plurals yang sudah ada).
+- APK debug final 16:54, dipasang ulang di Xiaomi `105397ba0507` setelah `pm clear`. APK release juga terbentuk.
+- Perangkat final: katalog akun A hanya memuat 6 ternak milik A; detail `QA P026 A Kemarin` menampilkan `7 Desember 2026` tanpa pergeseran; date picker 1–8 Desember 2026 aktif dan 9–31 Desember nonaktif; tambah ternak lewat UI dengan tanggal kosong, kemarin, dan hari ini berhasil menjadi 9 ternak; logout ke B mengosongkan katalog dan pencarian; login kembali ke A memulihkan 9 ternak tanpa membawa state B.
+- Semua akun dan hewan sintetis dihapus setelah pengujian. `dhika` dipertahankan; baris lama `17` dan `19` tetap `NULL` dan tidak tersentuh.
+- Keterbatasan yang dicatat jujur: akses detail lintas pemilik dari UI B tidak dapat dipicu karena aplikasi tidak menyediakan deep link/route publik; jaminan 404 diuji di API dan unit test `DetailViewModel` yang memetakan `NOT_FOUND` ke “Data ternak tidak ditemukan”. Penolakan tanggal oleh API juga tidak dapat dipicu lewat UI karena picker dan validasi lokal sudah menolak tanggal mendatang; pemetaan `400 tanggal_lahir` ke field diuji unit.
+
+### P-026 Role QA
+
+- Subagen QA sempat berhenti karena batas kuota, lalu melanjutkan dan bertabrakan dengan PM/Role Mobile di perangkat. Setelah diarahkan, QA menghentikan ADB dan menyelesaikan verifikasi API: **15/15 PASS** dengan akun `qa-p026-a-1649` dan `qa-p026-b-1649`.
+- Cakupan QA API: registrasi/login 201/200; tanggal omit/null/kemarin/hari ini 201; besok dan string kosong 400 pada `errors[].field=tanggal_lahir`; payload `account_id`/`owner`/`user_id` diabaikan dan kepemilikan tetap A; daftar A berisi 6 ternak A, daftar B kosong; B GET/PUT/DELETE id A semuanya 404 dan data A utuh; PUT tanpa tanggal mempertahankan nilai, PUT `null` mengosongkan, PUT besok 400; id `17` dan `19` tidak muncul dan tetap `NULL`.
+- PM menjalankan verifikasi API independen: **29/29 PASS**, termasuk dua akun baru, empat ternak, injeksi owner, 404 lintas pemilik, preserve/null/reject tanggal, dan katalog tanpa id `17`/`19`.
+- Acceptance Xiaomi final dijalankan PM pada APK `b31cb6e`: login A berhasil; 9 ternak (6 dari API + 3 dari UI) hanya milik A; detail tanggal benar; picker membatasi hari ini; tambah kosong/kemarin/hari ini berhasil; logout ke B menghasilkan “Belum ada data ternak” dan kata kunci pencarian A hilang; kembali ke A memulihkan katalog A.
+- Status per skenario: API PASS; katalog dua akun PASS; detail tanggal PASS; picker PASS; tambah tiga variasi tanggal PASS; reset state pencarian/katalog saat ganti akun PASS; 404 lintas pemilik PASS lewat API dan unit test; error tanggal per field PASS lewat unit test; tampilan “Data ternak tidak ditemukan” PASS lewat unit test, tidak diklaim sebagai uji UI lintas akun.
+- Android Studio GUI Sync/Run tidak dapat diotomasi karena macOS menolak `osascript` dengan `not allowed assistive access`. Verifikasi build memakai Gradle wrapper + JBR Android Studio; instalasi/launch memakai ADB. Sync GUI terakhir 15:40, sebelum perubahan final, sehingga tidak dihitung sebagai bukti versi final.
+- Kondisi live akhir: 1 akun (`dhika`), 2 baris lama (`17`, `19`) dengan `account_id NULL`, `account_id` masih nullable, indeks `idx_Hewans_account_id` dan FK `RESTRICT/CASCADE` terpasang. Finalisasi `NOT NULL` sengaja ditunda karena dua baris tanpa pemilik terbukti. Skema sementara `ternakku_ownership_smoke` dan seluruh akun/hewan sintetis sudah dihapus.
+- Branch: `backend` di `f2bda35` (sudah di `origin/backend`); kode `main` di `b31cb6e`, lalu commit dokumentasi ini, keduanya di-push ke `origin/main`. `db-ownership` sudah di-merge ke `backend`.
 
 ## Format entri berikutnya
 
