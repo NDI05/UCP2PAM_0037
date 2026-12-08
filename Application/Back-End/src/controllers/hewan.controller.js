@@ -1,46 +1,47 @@
+const { matchedData } = require('express-validator');
 const HewanService = require('../services/hewan.service');
 
-exports.getMany = async (req, res) => {
+exports.getMany = async (req, res, next) => {
   try {
     const data = await HewanService.getAll();
     res.json({ success: true, message: 'Data berhasil diambil!', data });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+  } catch (error) {
+    next(error);
   }
 };
 
-exports.getOne = async (req, res) => {
+exports.getOne = async (req, res, next) => {
   try {
     const data = await HewanService.getById(req.params.id);
     res.json({ success: true, message: 'Data berhasil diambil!', data });
-  } catch (err) {
-    res.status(404).json({ success: false, message: err.message });
+  } catch (error) {
+    next(error);
   }
 };
 
-exports.create = async (req, res) => {
+exports.create = async (req, res, next) => {
   try {
-    const data = await HewanService.create(req.body);
+    const data = await HewanService.create(matchedData(req, { locations: ['body'] }));
     res.status(201).json({ success: true, message: 'Data berhasil ditambahkan!', data });
-  } catch (err) {
-    res.status(400).json({ success: false, message: err.message });
+  } catch (error) {
+    next(error);
   }
 };
 
-exports.update = async (req, res) => {
+exports.update = async (req, res, next) => {
   try {
-    const data = await HewanService.update(req.params.id, req.body);
+    const data = await HewanService.update(req.params.id, matchedData(req, { locations: ['body'] }));
     res.json({ success: true, message: 'Update berhasil', data });
-  } catch (err) {
-    res.status(400).json({ success: false, message: err.message });
+  } catch (error) {
+    next(error);
   }
 };
 
-exports.remove = async (req, res) => {
+exports.remove = async (req, res, next) => {
   try {
-    const result = await HewanService.delete(req.params.id);
-    res.json({ success: true, ...result });
-  } catch (err) {
-    res.status(400).json({ success: false, message: err.message });
+    await HewanService.delete(req.params.id);
+    res.json({ success: true, message: 'Data hewan berhasil dihapus' });
+  } catch (error) {
+    next(error);
   }
 };

@@ -1,58 +1,31 @@
 const { db } = require('../models');
+const { HttpError } = require('../http/error');
 
 class HewanService {
   static async create(payload) {
-    const t = await db.sequelize.transaction();
-    try {
-      const hewan = await db.Hewan.create(payload, { transaction: t });
-      
-      await t.commit();
-      return hewan;
-    } catch (error) {
-      await t.rollback();
-      throw error;
-    }
+    return db.Hewan.create(payload);
   }
 
   static async getAll() {
-    return await db.Hewan.findAll({
-      order: [['createdAt', 'DESC']]
-    });
+    return db.Hewan.findAll({ order: [['createdAt', 'DESC'], ['id', 'DESC']] });
   }
 
-  static async getById(id, transaction = null) {
-    const hewan = await db.Hewan.findByPk(id, { transaction });
-    if (!hewan) throw new Error('Hewan tidak ditemukan');
+  static async getById(id, options = {}) {
+    const hewan = await db.Hewan.findByPk(id, options);
+    if (!hewan) throw new HttpError(404, 'Hewan tidak ditemukan');
     return hewan;
   }
 
   static async update(id, payload) {
-    const t = await db.sequelize.transaction();
-    try {
-      const hewan = await this.getById(id, t); 
-      
-      const updatedHewan = await hewan.update(payload, { transaction: t });
-      
-      await t.commit();
-      return updatedHewan;
-    } catch (error) {
-      await t.rollback();
-      throw error;
-    }
+    return db.sequelize.transaction(async (transaction) => {
+      const hewan = await this.getById(id, { transaction, lock: transaction.LOCK.UPDATE });
+      return hewan.update(payload, { transaction });
+    });
   }
 
   static async delete(id) {
-    const t = await db.sequelize.transaction();
-    try {
-      const hewan = await this.getById(id, t);
-      await hewan.destroy({ transaction: t });
-      
-      await t.commit();
-      return { message: 'Data hewan berhasil dihapus' };
-    } catch (error) {
-      await t.rollback();
-      throw error;
-    }
+    const deleted = await db.Hewan.destroy({ where: { id } });
+    if (!deleted) throw new HttpError(404, 'Hewan tidak ditemukan');
   }
 }
 
