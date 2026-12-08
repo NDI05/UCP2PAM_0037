@@ -1,0 +1,11 @@
+.DS_Store
+.idea/
+.kotlin/
+graphify-out/
+local.properties
+.env
+.env.*
+!.env.example
+node_modules/
+*.jks
+*.keystore
