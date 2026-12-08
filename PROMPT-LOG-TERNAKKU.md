@@ -13,6 +13,9 @@ Log ini memuat teks lengkap prompt yang dipakai untuk mengerjakan proyek atau su
 | [P-012](#p-012-provisioning-database-mysql) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | GPT-6 (Codex) | Role Database |
 | [P-013](#p-013-implementasi-backend-rest) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | GPT-6 (Codex) | Role Backend |
 | [P-014](#p-014-integrasi-android-dengan-backend) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | GPT-6 (Codex) | Role Android |
+| [P-015](#p-015-verifikasi-restart-mysql) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | GPT-6 (Codex) | Role Database |
+| [P-016](#p-016-verifikasi-run-android-studio) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | GPT-6 (Codex) | Role Android |
+| [P-017](#p-017-koreksi-jalur-verifikasi-ide) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | GPT-6 (Codex) | Role Android |
 
 ## P-001 Permintaan proyek
 
@@ -225,7 +228,7 @@ Jadi begini di dalam Prompt log itu seharusnya langsung menampilkan text isi pro
 
 **Tujuan** Evaluasi P-006, aturan commit parsial, dan integrasi Database, Backend, serta Android.
 
-**Status** Dikerjakan melalui evaluasi P-006 dan penugasan P-012, P-013, dan P-014.
+**Status** PM memverifikasi 15 Preview debug, build konfigurasi Android API 33, artefak debug dan release, serta hasil awal 37 tes tanpa kegagalan. UI P-006 siap diintegrasikan. Uji mock lama belum menjadi bukti backend nyata. Role Database, Backend, dan Android ditugaskan paralel melalui P-012, P-013, dan P-014.
 
 ```text
 Analisa hasil laporan tersebut serta analisa hasil pekerjaan nya serta saya ingin, setiap kali pekerjaan di setiap agent wajib melakukan commit secara parsial, setiap perubahan code yang di lakkukan di bikin commit. Masukkan ke dalam aturan serta berikan kepada prompting lanjutan apakah Android sudha selesai? Misalkan sudah Mulai memberikan pekerjana untuk DB dan juga BE serta misalkan sudah langsung suruh Android Melakukan integrasi nya dengan API nya dan wajib menggunakan Sub Agent Sekaligus untuk develop nya yang sekarang dan setiap prompting sub agent pastikan masuk ke dalam Log Prompting.
@@ -239,7 +242,7 @@ Analisa hasil laporan tersebut serta analisa hasil pekerjaan nya serta saya ingi
 
 **Tujuan** Menyiapkan MySQL terisolasi untuk pengembangan.
 
-**Status** Penugasan untuk subagen Codex pada sesi pengembangan ini.
+**Status** MySQL 9.6.0 berjalan pada `127.0.0.1:3307`. Akun aplikasi dapat memakai tabel `Accounts` dan `Hewans` pada skema tugas, sementara akses ke skema sistem ditolak. Commit provisioning `7b3a517` dan panduan `f4b7c0a` sudah masuk branch `backend` melalui `b0525d2`. Instance MySQL yang sudah ada pada port 3306 tetap berjalan.
 
 ```text
 Kamu Role Database TernakKu. Kerja di /Users/user/.codex/worktrees/ternakku-database/ucp2_pertemuan_ketigabelas pada branch ternakku/db-setup. Scope commit hanya Application/Back-End/database/. Baca aturan dan peran dari workspace utama. Siapkan MySQL lokal terisolasi untuk dua model Sequelize Account dan Hewan. MySQL existing memakai port 3306, jadi gunakan instance dan datadir khusus pada 127.0.0.1:3307 jika kosong, dengan binary MySQL Homebrew sebagai jalur utama karena Docker daemon tidak tersedia. Jaga database existing dan gunakan data sintetis. Siapkan langkah pengulangan yang ringkas, akun database dengan akses hanya ke skema tugas, dan verifikasi koneksi menggunakan akun aplikasi. Simpan kredensial di /tmp/ternakku-live.wXetwz/database.env dengan izin privat dan format dotenv DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD. Beri tahu PM serta Role Backend saat siap tanpa mengirim nilai rahasia. Selaraskan provisioning dengan sequelize dan hindari pengubahan schema otomatis destruktif. Commit parsial pada setiap perubahan koheren yang kamu kerjakan, lalu laporkan hash dan bukti. Rekam prompt tambahan yang benar-benar dikirim di log utama melalui PM sebelum pengiriman agar log tunggal tidak bertabrakan. Pertahankan layanan lokal siap dipakai untuk integrasi.
@@ -253,7 +256,7 @@ Kamu Role Database TernakKu. Kerja di /Users/user/.codex/worktrees/ternakku-data
 
 **Tujuan** Menyiapkan starter API kompatibel dengan Android dan MySQL lokal.
 
-**Status** Penugasan untuk subagen Codex pada sesi pengembangan ini.
+**Status** Express berjalan pada `127.0.0.1:3087` dengan Sequelize dan MySQL. Backend commit `d38a126`, `5f59d58`, `b144e59`, `87d16bc`, `e9ed3c4`, `202ed50`, dan `0f9d994`. PM menjalankan ulang `npm test` pada checkout final dan keenam tes lulus. Uji independen memeriksa health 200, token hilang 401, token ditolak 403, harga nol 400, login, CRUD, dan 404 sesudah hapus. Query MySQL langsung mengonfirmasi hasil tambah, edit, hapus, dan tanggal nullable.
 
 ```text
 Kamu Role Backend TernakKu. Kerja di /Users/user/.codex/worktrees/ternakku-backend/ucp2_pertemuan_ketigabelas pada branch backend, dalam Application/Back-End/ kecuali database/ milik Role Database. Ambil source starter PascalPPshaa/ternak-be sesuai PDF tanpa membawa riwayat upstream atau .env yang dilacaknya. Commit import source bersih sebagai checkpoint, kemudian commit parsial setiap perubahan API, konfigurasi, atau pengujian yang koheren. Pakai Express, Sequelize, MySQL, dan kompatibilitas Android existing /api/v1. Butuh login email/password dengan token dan user top-level, proteksi JWT untuk seluruh CRUD hewan, 404 untuk item tidak ada, validasi harga integer positif, status tersedia/terjual, dan tanggal opsional, serta respons error yang aman. Pertahankan jalur registrasi starter untuk menyediakan akun uji. Gunakan MySQL terisolasi dari Role Database melalui /tmp/ternakku-live.wXetwz/database.env. Sediakan dokumentasi konfigurasi tanpa rahasia, hindari alter/force pada startup rutin, jalankan API asli pada 127.0.0.1:3087 dan verifikasi health, validasi serta login dan CRUD terhadap MySQL. Buat akun uji sintetis dengan kredensial hanya di /tmp/ternakku-live.wXetwz/android-test.env berizin privat. Beri tahu PM dan Role Android saat endpoint siap, tanpa menuliskan rahasia ke log. Tinggalkan layanan berjalan dan laporkan hash serta bukti. Prompt tambahan yang benar-benar dikirim harus dicatat terlebih dahulu melalui PM di log utama.
@@ -267,13 +270,57 @@ Kamu Role Backend TernakKu. Kerja di /Users/user/.codex/worktrees/ternakku-backe
 
 **Tujuan** Menghubungkan UI P-006 ke API dan memverifikasi alur pada Xiaomi.
 
-**Status** Penugasan untuk subagen Codex pada sesi pengembangan ini.
+**Status** Integrasi lulus pada Xiaomi fisik 21061119AG, Android API 33, dengan Express dan MySQL nyata. Bukti ADB mencakup penolakan token lama, login, katalog, tambah, detail, data tetap ada setelah proses aplikasi dimulai ulang, edit, batal hapus, hapus, 404 sesudah hapus, dan keluar. Login berhasil kembali setelah backend memakai dependensi final. Android commit `ef4efec` untuk URL REST invalid, `7712eac` untuk konfigurasi lokal IDE, dan `221e1f5` untuk validasi nama serta jenis maksimal 255 karakter sesuai API. Build debug dan release berhasil, 40 tes unit lulus, dan lint tanpa error. Debug lokal memakai REST dengan ADB reverse port 3087. Build release tetap memerlukan URL backend untuk dijalankan di luar setup lokal.
+
+**Bukti Android Studio** Sync selesai 14.46.14 WIB. Log Run pada 14.48.29–14.48.33 WIB mencatat konfigurasi `app` memasang APK dan membuka `MainActivity` pada Xiaomi. PM juga mengonfirmasi aktivitas tersebut berada di foreground. Bukti ini terpisah dari alur CRUD yang dijalankan melalui ADB.
 
 ```text
 Kamu Role Android TernakKu untuk tahap integrasi API. Kerja di proyek existing Application/MobileApps/ pada branch main di workspace utama. Pertahankan UI P-006 dan resource tanpa hardcode. Audit jalur ApiHewanRepository dan konfigurasi Gradle terhadap kontrak Express. Sambil Backend dan Database disiapkan, perbaiki cacat integrasi yang terbukti dan jalankan build/lint/test Android. Pakai commit parsial untuk setiap perubahan koheren dan stage hanya file Android milikmu. Saat Role Backend mengonfirmasi API asli di 127.0.0.1:3087 dan akun sintetis dalam /tmp/ternakku-live.wXetwz/android-test.env, aktifkan REST dengan ternakku.demo=false dan base URL dari konfigurasi build, lalu sambungkan Xiaomi API 33 dengan adb reverse port tersebut. Verifikasi Login → Katalog → Tambah → Detail → Edit → Hapus → Keluar pada backend dan MySQL nyata, termasuk sesi ditolak dan persistensi data jika dapat dibuktikan. Coba Gradle Sync dan Run nyata melalui Android Studio pada Xiaomi, selama akses UI memungkinkan, dan pisahkan bukti Run tersebut dari install/launch ADB. Hindari menghapus data atau pengaturan perangkat yang tidak terkait. Pertahankan release REST dan fixture debug terpisah. Laporkan hash, bukti, dan kendala. Catat prompt tambahan yang benar-benar dikirim melalui PM sebelum pengiriman; jaga teks P-006 tetap utuh.
 ```
 
-+## Format entri berikutnya
+## P-015 Verifikasi restart MySQL
+
+**Prompt dari Agent** · PM TernakKu (GPT-6 (Codex)) → Role Database
+
+**Tanggal** 8 Desember 2026
+
+**Tujuan** Membuktikan runtime yang sudah memiliki data dapat dijalankan ulang.
+
+**Status** Commit `99d2804` menerapkan restart dengan datadir, port, dan kredensial yang sama. Uji port 3309 menunjukkan baris sintetis tetap tersimpan setelah stop dan start. Instance uji telah dihentikan. Commit terintegrasi pada `b0525d2`.
+
+```text
+Lanjutkan Role Database di worktree yang sama. Review PM menemukan dokumentasi menyediakan perintah shutdown tetapi script menolak runtime directory yang sudah berisi data. Sediakan cara menjalankan ulang instance yang telah diprovisioning dengan data lama tetap utuh, tanpa menyentuh instance integrasi aktif. Verifikasi siklus start → tulis data sintetis → stop → start lagi pada instance kedua dengan port dan direktori sementara berbeda, lalu hentikan hanya instance uji kedua. Buat commit parsial khusus perbaikan ini dan laporkan hash serta bukti.
+```
+
+## P-016 Verifikasi Run Android Studio
+
+**Prompt dari Agent** · PM TernakKu (GPT-6 (Codex)) → Role Android
+
+**Tanggal** 8 Desember 2026
+
+**Tujuan** Menjalankan konfigurasi Android Studio melalui menu native pada Xiaomi.
+
+**Status** Jalur otomatisasi ini dikoreksi melalui P-017. Role Android kemudian menyelesaikan Sync dan Run melalui kontrol native yang tersedia.
+
+```text
+Lanjutkan verifikasi Android Studio pada penugasan P-014 memakai menu native jika CUA terhalang. PM sudah membuktikan macOS System Events dapat membaca jendela project Ucp2-PAM dan menemukan menu File → Sync Project with Gradle Files serta Run → Select Device dan Run 'app'. Gunakan jalur itu untuk memilih Xiaomi, sinkronisasi, dan menjalankan konfigurasi app. Gunakan konfigurasi lokal yang diabaikan Git bila perlu agar Run memakai API asli; setiap perubahan kode konfigurasi harus punya commit parsial dan bukti. Catat bukti terpisah dari adb dan hindari mengganggu perangkat lain.
+```
+
+## P-017 Koreksi jalur verifikasi IDE
+
+**Prompt dari Agent** · PM TernakKu (GPT-6 (Codex)) → Role Android
+
+**Tanggal** 8 Desember 2026
+
+**Tujuan** Memisahkan bukti CLI dan IDE sesuai akses perangkat yang tersedia.
+
+**Status** Role Android menjalankan Sync dan Run dari proyek Ucp2-PAM melalui Android Studio. PM membaca bukti pemasangan dan pembukaan aplikasi pada Xiaomi di log IDE. Waktu dan hasil tercatat pada P-014.
+
+```text
+Koreksi P-016. Gunakan jalur Android Studio dan kontrol perangkat yang diizinkan lingkungan, tanpa mengandalkan System Events untuk tindakan UI jika petunjuk alat melarangnya. Utamakan pembuktian integrasi API asli melalui ADB dan catat Sync atau Run dari Android Studio sebagai terverifikasi hanya jika benar-benar bisa dilakukan. Laporkan keterbatasan yang spesifik jika GUI tetap tidak tersedia.
+```
+
+## Format entri berikutnya
 
 - ID dan tanggal WIB.
 - Asal prompt, nama atau peran penulis, model penulis untuk prompt dari Agent, serta penerima dan model tujuan jika diketahui.
