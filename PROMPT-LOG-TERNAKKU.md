@@ -16,6 +16,9 @@ Log ini memuat teks lengkap prompt yang dipakai untuk mengerjakan proyek atau su
 | [P-015](#p-015-verifikasi-restart-mysql) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | GPT-6 (Codex) | Role Database |
 | [P-016](#p-016-verifikasi-run-android-studio) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | GPT-6 (Codex) | Role Android |
 | [P-017](#p-017-koreksi-jalur-verifikasi-ide) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | GPT-6 (Codex) | Role Android |
+| [P-018](#p-018-alur-registrasi-masuk-daftar-masuk) | 8 Desember 2026 | Prompt dari Pemilik Proyek | Pemilik proyek | — | PM TernakKu |
+| [P-019](#p-019-implementasi-alur-registrasi-android) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | DeepSeek V4.1 Flash Free | Role Mobile di OpenCode, model tujuan default sesi |
+| [P-020](#p-020-verifikasi-kontrak-registrasi-backend) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | DeepSeek V4.1 Flash Free | Role Backend di OpenCode, model tujuan default sesi |
 
 ## P-001 Permintaan proyek
 
@@ -319,6 +322,168 @@ Lanjutkan verifikasi Android Studio pada penugasan P-014 memakai menu native jik
 ```text
 Koreksi P-016. Gunakan jalur Android Studio dan kontrol perangkat yang diizinkan lingkungan, tanpa mengandalkan System Events untuk tindakan UI jika petunjuk alat melarangnya. Utamakan pembuktian integrasi API asli melalui ADB dan catat Sync atau Run dari Android Studio sebagai terverifikasi hanya jika benar-benar bisa dilakukan. Laporkan keterbatasan yang spesifik jika GUI tetap tidak tersedia.
 ```
+
+## P-018 Alur registrasi Masuk Daftar Masuk
+
+**Prompt dari Pemilik Proyek** · Pemilik proyek → PM TernakKu
+
+**Tanggal** 8 Desember 2026
+
+**Tujuan** Menambahkan alur registrasi akun baru melalui dua subagen paralel dengan scope dan commit terpisah.
+
+**Status** Selesai. Hasil lengkap dicatat pada bagian [Hasil Penerimaan P-018](#hasil-penerimaan-p-018).
+
+```text
+Kamu PM TernakKu. Tambahkan alur Masuk → Daftar → Masuk dengan akun baru. Jalankan dua subagen sekaligus, Role Mobile dan Role Backend, dengan scope kerja dan commit terpisah. Mulai keduanya pada giliran yang sama. Sebelum mengirim penugasan, catat teks lengkap tiap prompt yang benar-benar dikirim di PROMPT-LOG-TERNAKKU.md. Tandai “Prompt dari Agent”, sebutkan peran dan model penulis, serta penerimanya.
+
+ROLE MOBILE
+
+Kerja pada branch main di Application/MobileApps/. Tambahkan tombol sekunder “Daftar” pada halaman Masuk dan arahkan ke layar Daftar memakai Navigation Compose. Ikuti tema serta komponen TernakKu yang sudah ada. Form berisi Nama pengguna, Email, Kata sandi, dan Konfirmasi kata sandi. Sediakan toggle visibilitas kata sandi, validasi per field, indikator saat mengirim, serta pencegahan submit ganda. Semua label, pesan, dan deskripsi aksesibilitas wajib berasal dari resource Android.
+
+Gunakan repository dan ViewModel yang konsisten dengan arsitektur existing. Integrasikan POST /api/v1/auth/register dengan payload username, email, dan password. Konfirmasi kata sandi hanya untuk validasi lokal. Cocokkan batas input dan pemetaan error dengan kontrak yang dibuktikan Role Backend. Pada registrasi berhasil, kembali ke Masuk dengan email yang sudah terisi dan tampilkan pesan sukses. Kata sandi dikosongkan, dan sesi baru hanya dimulai setelah login berhasil. Pertahankan isian yang bisa diperbaiki saat request gagal.
+
+Kerjakan navigasi, UI, validasi, dan test lokal sambil Backend memverifikasi API. Setelah kontrak siap, uji dari Android Studio pada Xiaomi via ADB. Buktikan buka Daftar, kembali ke Masuk, input tidak valid, akun duplikat, kegagalan koneksi, registrasi akun sintetis, dan login akun baru. Jalankan build, unit test, dan lint. Buat commit parsial berdasarkan pekerjaan nyata, misalnya navigasi dan resource, form dan validasi, serta integrasi REST dan tes regresi.
+
+ROLE BACKEND
+
+Kerja pada branch backend di worktree yang sudah ada, dalam Application/Back-End/. Periksa dan gunakan kembali POST /api/v1/auth/register. Verifikasi request username, email, dan password, serta respons sukses dan gagal. Selaraskan validasi nama pengguna, email, dan kata sandi dengan Role Mobile. Pastikan email dan nama pengguna unik, registrasi serentak tidak membuat akun ganda, dan respons tidak membocorkan kata sandi maupun hash.
+
+Sampaikan kontrak yang telah diuji kepada Role Mobile seawal mungkin, meliputi payload, kode HTTP, serta cara membedakan input salah dan akun duplikat. Gunakan MySQL lokal terisolasi dan akun sintetis. Buktikan registrasi sukses, data tersimpan, registrasi duplikat ditolak, input invalid ditolak, dan akun baru bisa login. Pertahankan perilaku autentikasi dan CRUD katalog yang sudah lulus. Jika endpoint existing sudah sesuai, fokus pada celah yang terbukti dan tes regresi. Commit perubahan kontrak, perbaikan, dan pengujian dalam bagian yang koheren.
+
+PENERIMAAN PM DAN GIT
+
+Setelah kedua subagen selesai, verifikasi alur pada Xiaomi dari Masuk → Daftar → kembali ke Masuk → login → Katalog, dengan Express dan MySQL nyata. Catat hasil Sync dan Run Android Studio, hasil tes, serta hash commit masing-masing role di log.
+
+Hitung commit aktual pada main dan backend. Target pengumpulan yang tercatat adalah minimal 15 commit di main dan minimal 1 di backend. Untuk permintaan tahap ini, usahakan minimal 15 commit di kedua branch melalui pemisahan pekerjaan yang benar-benar dikerjakan dan bisa diperiksa. Jika jumlahnya masih kurang, laporkan selisihnya. Hindari commit kosong, perubahan kosmetik untuk menambah jumlah, dan penulisan ulang riwayat semata-mata untuk memenuhi angka.
+```
+
+## P-019 Implementasi alur registrasi Android
+
+**Prompt dari Agent** · PM TernakKu (DeepSeek V4.1 Flash Free) → Role Mobile di OpenCode, model tujuan default sesi
+
+**Tanggal** 8 Desember 2026
+
+**Tujuan** Menambahkan navigasi, layar, validasi, integrasi REST, dan bukti perangkat untuk alur Daftar.
+
+**Status** Selesai dengan 9 commit Android. Subagen berhenti karena batas penggunaan model gratis setelah commit terakhir; PM menyelesaikan review, build, dan verifikasi perangkat. Hasil ada pada [Hasil Penerimaan P-018](#hasil-penerimaan-p-018).
+
+```text
+Kamu Role Mobile TernakKu. Kerja di workspace utama /Users/user/Documents/Kuliah/SEMESTER-V/PAM/ucp2_pertemuan_ketigabelas pada branch main. Scope hanya Application/MobileApps/. Jangan mengubah Application/Back-End/, branch backend, worktree Role Backend, atau PROMPT-LOG-TERNAKKU.md; PM yang mencatat log.
+
+Konteks: UI P-006 sudah selesai dan lulus 40 tes unit. Arsitektur: Jetpack Compose, MVVM, HewanRepository, ApiHewanRepository, DemoHewanRepository, AppContainer, Navigation Compose, resource teks di app/src/main/res/values/strings.xml, serta komponen AppTextField, PasswordField, ErrorBanner, PrimaryButton, dan SecondaryOutlinedButton. Baca Documentation-For-Agent/AGENTS.md, LoginScreen.kt, LoginViewModel.kt, TernakKuNavHost.kt, dan tes yang ada sebelum menulis.
+
+Tugas: tambahkan alur Masuk → Daftar → Masuk dengan akun baru.
+1. Tambah tombol sekunder "Daftar" pada layar Masuk dan rute Navigation Compose "daftar". Kembali dari Daftar ke Masuk harus mempertahankan state Masuk yang relevan dan tidak memulai sesi.
+2. Buat layar Daftar dengan field Nama pengguna, Email, Kata sandi, dan Konfirmasi kata sandi. Sediakan toggle visibilitas kata sandi, validasi per field, indikator saat mengirim, dan pencegahan submit ganda. Semua label, placeholder, pesan error/sukses, dan contentDescription wajib berasal dari strings.xml; tidak boleh ada teks UI hardcode.
+3. Buat validator domain registrasi yang selaras dengan kontrak backend: username setelah trim 3–255 karakter dan tanpa whitespace; email setelah trim berformat valid dan dikirim lowercase; kata sandi 8–72 byte UTF-8; konfirmasi harus sama dengan kata sandi. Tampilkan error per field, bukan hanya banner umum.
+4. Tambah operasi register ke HewanRepository, ApiHewanRepository, DemoHewanRepository, dan fake/test repository yang relevan. Kirim POST ke {baseUrl}/api/v1/auth/register dengan JSON {username,email,password}. Konfirmasi kata sandi hanya divalidasi lokal dan tidak boleh dikirim.
+5. Petakan respons backend: 201 sukses tanpa memulai sesi; 400 input tidak valid dengan pesan per field dari errors[].field bila tersedia; 409 akun duplikat dengan pesan khusus email/username sudah digunakan; IOException sebagai kegagalan koneksi; 5xx sebagai kegagalan server; base URL tidak valid sebagai layanan belum tersedia. Jangan pernah menyimpan kata sandi.
+6. Setelah sukses: kembali ke Masuk, isi email secara otomatis, tampilkan pesan sukses, kosongkan kata sandi, dan biarkan sesi baru hanya dimulai setelah login berhasil. Setelah request gagal: pertahankan username, email, dan kata sandi yang bisa diperbaiki.
+7. Tambah tes unit untuk validator, ViewModel (sukses, input invalid, duplikat, gagal koneksi, double-submit), ApiHewanRepository (201, 400, 409, jaringan), dan DemoHewanRepository. Jaga seluruh tes lama tetap lulus.
+8. Jalankan build debug dan release, unit test, serta lint. Verifikasi di Xiaomi serial 105397ba0507 lewat ADB dengan build non-demo ke Express/MySQL nyata. Backend berjalan di 127.0.0.1:3087; gunakan adb reverse tcp:3087 tcp:3087 dan env /private/tmp/ternakku-live.wXetwz/backend.env. Pakai akun sintetis unik dan bersihkan setelah uji. Buktikan: buka Daftar, kembali ke Masuk, input tidak valid, akun duplikat, kegagalan koneksi, registrasi sukses, lalu login akun baru sampai Katalog. Jangan menghapus data perangkat yang tidak terkait.
+9. Jika memungkinkan, lakukan Sync dan Run konfigurasi app dari Android Studio pada Xiaomi; bedakan bukti IDE dari install/launch ADB. Jika tidak bisa, catat kendala spesifik.
+10. Buat minimal 8 commit baru yang nyata dan koheren di main, misalnya resource, validator, kontrak repository dan API, demo repository, ViewModel, layar, navigasi dan prefill, tes, serta dokumentasi. Dilarang commit kosong, perubahan kosmetik untuk mengejar jumlah, atau rewrite history. Stage hanya file dalam scope. Laporkan hash tiap commit, hasil build/test/lint, bukti perangkat, dan kendala.
+
+Kontrak backend yang berlaku saat ini: POST /api/v1/auth/register menghasilkan 201 {"message":"Registrasi Berhasil","data":{"id","username","email"}}; 400 {"success":false,"message":"Data yang dikirim tidak valid","errors":[{"field","message"}]}; 409 {"success":false,"message":"Email atau username sudah digunakan"}. Password dan hash tidak pernah dikembalikan. PM akan mengirim kontrak hasil verifikasi Role Backend lewat pesan lanjutan; rekonsiliasi bila ada perbedaan.
+```
+
+## P-020 Verifikasi kontrak registrasi backend
+
+**Prompt dari Agent** · PM TernakKu (DeepSeek V4.1 Flash Free) → Role Backend di OpenCode, model tujuan default sesi
+
+**Tanggal** 8 Desember 2026
+
+**Tujuan** Membuktikan validasi, keunikan, konkurensi, dan kontrak registrasi pada Express/MySQL nyata.
+
+**Status** Selesai dengan 5 commit backend dan 15 tes lulus. Kontrak diteruskan ke Role Mobile melalui pesan lanjutan. Hasil ada pada [Hasil Penerimaan P-018](#hasil-penerimaan-p-018).
+
+```text
+Kamu Role Backend TernakKu. Kerja di worktree /Users/user/.codex/worktrees/ternakku-backend/ucp2_pertemuan_ketigabelas pada branch backend. Scope hanya Application/Back-End/. Jangan mengubah branch main, Application/MobileApps/, atau PROMPT-LOG-TERNAKKU.md; PM yang mencatat log.
+
+Konteks: POST /api/v1/auth/register sudah ada. Endpoint memakai Express, Sequelize, MySQL, bcrypt, dan express-validator. MySQL terisolasi berjalan di 127.0.0.1:3307 dengan env /private/tmp/ternakku-live.wXetwz/backend.env, dan Express berjalan di 127.0.0.1:3087. Jangan menghentikan, membuat ulang, atau merusak instance dan data live tersebut. Baca README, route, controller, service, validation, model, middleware, dan test yang ada.
+
+Tugas: audit dan buktikan kontrak registrasi untuk alur Mobile.
+1. Verifikasi validasi username, email, dan password. Selaraskan dengan Mobile: username setelah trim 3–255 karakter tanpa whitespace; email setelah trim berformat valid, lowercase, dan maksimal 255 karakter; password 8–72 byte UTF-8. Tolak field hilang, tipe salah, dan body JSON invalid dengan 400 serta errors[].field tanpa membocorkan value.
+2. Pastikan email dan username unik di database, UniqueConstraintError dipetakan ke 409, dan dua registrasi serentak untuk identitas yang sama tidak membuat dua akun. Respons 201, 400, dan 409 tidak boleh memuat password atau hash.
+3. Pertahankan kontrak sukses 201 {"message":"Registrasi Berhasil","data":{"id","username","email"}}, login 200 {"token","user"}, serta seluruh perilaku autentikasi dan CRUD katalog yang sudah lulus.
+4. Tambah atau perkuat tes integrasi: registrasi sukses, hash tersimpan, dan akun baru bisa login; duplikat email dan duplikat username ditolak 409; input invalid per field ditolak 400; dua request registrasi serentak untuk identitas sama menghasilkan tepat satu 201 dan satu 409; tidak ada password atau hash pada respons. Bersihkan akun dan data sintetis setelah uji.
+5. Jalankan npm test dengan TERNAKKU_ENV_FILE=/private/tmp/ternakku-live.wXetwz/backend.env dan pastikan seluruh tes lulus. Jika memakai skema uji terpisah, tetap gunakan instance MySQL yang sama tanpa mengganggu data live.
+6. Perbaiki hanya celah yang terbukti. Buat minimal 3 commit baru yang nyata dan koheren di backend, misalnya tes kontrak, perbaikan validasi atau konkurensi, dan dokumentasi kontrak. Dilarang commit kosong, perubahan kosmetik untuk mengejar jumlah, atau rewrite history. Laporkan hash tiap commit, perintah dan hasil tes, serta kontrak final persis meliputi payload, kode HTTP, bentuk body, dan cara membedakan input invalid dari akun duplikat.
+```
+
+## Hasil Penerimaan P-018
+
+**Tanggal** 8 Desember 2026, 15.40 WIB
+
+**Status** Alur Masuk → Daftar → Masuk → login → Katalog lulus pada Xiaomi dengan Express dan MySQL nyata. Sync Android Studio terverifikasi; Run dari GUI IDE tidak dapat dipicu karena izin assistive access macOS, sehingga install/launch dibuktikan melalui ADB pada perangkat yang sama.
+
+### Commit
+
+Branch `main` mendapat 9 commit registrasi dari Role Mobile. Sebelum commit dokumentasi ini, `main` berisi 16 commit; commit log ini menjadikannya 17.
+
+| Hash | Commit |
+| --- | --- |
+| `8e82898` | `feat(android): add registration copy and password field options` |
+| `7cdf1a7` | `feat(android): add registration domain validator` |
+| `e48846b` | `test(android): cover registration validation contract` |
+| `bb572d8` | `feat(android): add register endpoint and demo repository support` |
+| `0e8eb97` | `test(android): verify register REST and demo repository behavior` |
+| `ca3d75e` | `feat(android): add registration view model with field errors` |
+| `a1e150f` | `feat(android): build registration form screen` |
+| `72aa5df` | `feat(android): navigate to registration and prefill login on success` |
+| `1c88eac` | `docs(android): document registration flow and API mapping` |
+
+Branch `backend` mendapat 5 commit dari Role Backend dan berisi 17 commit total.
+
+| Hash | Commit |
+| --- | --- |
+| `6b71961` | `test(backend): cover Mobile registration contract` |
+| `f5401a9` | `fix(backend): enforce UTF-8 byte password bounds` |
+| `46d913a` | `fix(backend): tag malformed JSON errors with body field` |
+| `796f81a` | `docs(backend): publish registration contract` |
+| `88080ab` | `fix(backend): allow valid emails up to 255 characters` |
+
+Tidak ada commit kosong atau perubahan kosmetik untuk mengejar jumlah. Commit Android memisahkan copy/komponen, validator, tes validator, repository, tes repository, ViewModel, layar, navigasi, dan dokumentasi. Commit backend memisahkan tes kontrak, dua perbaikan validasi, dokumentasi, dan perbaikan batas email.
+
+### Pengujian
+
+- Android unit test: **63 tes lulus, 0 gagal** dari 13 suite, termasuk validator, ViewModel, REST, demo repository, dan regresi lama.
+- Android build: `assembleDebug` dan `assembleRelease` berhasil.
+- Android lint: **0 error, 17 warning** (seluruhnya kategori dependensi/versi).
+- Backend: `npm test` dengan `TERNAKKU_ENV_FILE=/private/tmp/ternakku-live.wXetwz/backend.env` menghasilkan **15 tes lulus, 0 gagal**, terdiri dari 6 tes lama dan 9 tes registrasi.
+- Backend diuji dengan MySQL terisolasi pada `127.0.0.1:3307`; Express dijalankan ulang dengan kode terbaru pada `127.0.0.1:3087` dan health mengembalikan 200.
+
+### Kontrak yang terbukti
+
+`POST /api/v1/auth/register` menerima `username`, `email`, dan `password`; konfirmasi tidak dikirim. Registrasi sukses mengembalikan 201 dengan `data.id`, `data.username`, dan `data.email`. Input tidak valid mengembalikan 400 dengan `errors[].field`; duplikat mengembalikan 409 tanpa array `errors`; login akun baru mengembalikan 200 dengan `token` dan `user`. Respons 201/400/409 tidak memuat kata sandi atau hash.
+
+Verifikasi langsung PM: registrasi akun `pmreg1796718758@example.test` menghasilkan 201, registrasi ulang menghasilkan 409, input tidak valid menghasilkan 400 per field, dan login menghasilkan 200. MySQL menyimpan email lowercase dan hash berawalan `$2b$10$`, bukan kata sandi mentah.
+
+### Verifikasi perangkat
+
+Perangkat Xiaomi `21061119AG`, Android 13/API 33, serial `105397ba0507`. APK debug non-demo memakai `API_BASE_URL=http://127.0.0.1:3087/` dan `DEMO_MODE=false` dengan `adb reverse tcp:3087 tcp:3087`.
+
+1. Masuk menampilkan tombol sekunder **Daftar**; tombol membuka layar Daftar melalui Navigation Compose.
+2. Tombol kembali mengembalikan layar Masuk dan mempertahankan state Masuk.
+3. Submit form kosong menampilkan empat error per field.
+4. Input tidak valid (`ab`, `salah`, kata sandi 1 byte, konfirmasi berbeda) menampilkan error nama pengguna, email, kata sandi, dan konfirmasi secara terpisah.
+5. Akun duplikat menampilkan banner “Email atau nama pengguna sudah digunakan” dan seluruh isian tetap ada.
+6. Registrasi akun sintetis `pmui1796718918@example.test` berhasil, kembali ke Masuk dengan email terisi, kata sandi kosong, banner sukses, dan belum ada sesi.
+7. Kegagalan koneksi dengan `adb reverse` dilepas menampilkan banner koneksi dan mempertahankan isian.
+8. Login akun baru berhasil dan membuka Katalog.
+9. Toggle visibilitas mengubah deskripsi aksesibilitas “Tampilkan kata sandi” menjadi “Sembunyikan kata sandi”; toggle konfirmasi juga tersedia.
+
+Bukti visual tersimpan di `/private/tmp/ternakku-live.wXetwz/pm-proof/daftar.png` dan `katalog.png`; dump UI perangkat dipakai untuk memeriksa teks, error, prefill, dan banner.
+
+### Android Studio
+
+- **Sync** terverifikasi dari log IDE: permintaan Gradle sync pada 15.40.44 dan selesai dalam 5,028 detik pada 15.40.49 untuk proyek `Application/MobileApps`.
+- **Run** dari GUI Android Studio tidak dapat dipicu pada tahap ini karena macOS menolak kontrol UI (`osascript ... not allowed assistive access`). Aplikasi dipasang dan dibuka melalui ADB pada Xiaomi yang sama. Bukti Run IDE pada 14.48.29 tercatat pada P-014 dan tidak dipakai sebagai bukti build registrasi ini.
+
+### Catatan
+
+- Subagen Role Mobile berhenti karena batas penggunaan model gratis setelah menyelesaikan 9 commit; PM menyelesaikan review, pengujian, dan penerimaan.
+- Akun sintetis `pmui1796718918@example.test` dan `pmreg1796718758@example.test` tetap tersimpan di MySQL terisolasi dengan kata sandi ter-hash sebagai bukti persistensi. Data perangkat dibersihkan dan aplikasi dikembalikan ke layar Masuk.
 
 ## Format entri berikutnya
 
