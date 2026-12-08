@@ -2,6 +2,7 @@ const express = require('express');
 const environment = require('./config/environment');
 const { connectDB, db } = require('./models');
 const routes = require('./routes/v1');
+const { HttpError, sendError } = require('./http/error');
 
 const app = express();
 app.use(express.json());
@@ -24,6 +25,8 @@ app.get('/health', async (req, res) => {
   }
 });
 app.use('/api/v1', routes);
+app.use((req, res, next) => next(new HttpError(404, 'Rute tidak ditemukan')));
+app.use(sendError);
 
 async function start() {
   try {

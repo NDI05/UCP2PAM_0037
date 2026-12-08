@@ -1,21 +1,17 @@
 const jwt = require('jsonwebtoken');
+const { jwtSecret } = require('../config/environment');
+const { HttpError } = require('../http/error');
 
 const authMiddleware = (req, res, next) => {
-  const authHeader = req.headers.authorization;
-  
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ message: 'Akses ditolak, token tidak ada' });
-  }
-
-  const token = authHeader.split(' ')[1];
+  const bearer = /^Bearer (\S+)$/i.exec(req.get('authorization') || '');
+  if (!bearer) return next(new HttpError(401, 'Token diperlukan'));
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded;
-    next();
-  } catch (error) {
-    res.status(403).json({ message: 'Token tidak valid atau kadaluarsa' });
+    req.user = jwt.verify(bearer[1], jwtSecret, { algorithms: ['HS256'] });
+  } catch {
+    return next(new HttpError(403, 'Token tidak valid atau kedaluwarsa'));
   }
+  return next();
 };
 
 module.exports = authMiddleware;
