@@ -13,6 +13,8 @@ import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -31,17 +33,18 @@ class ApiHewanRepository(
     private val client: OkHttpClient = defaultClient(),
 ) : HewanRepository {
 
-    private val root = baseUrl.trim().trimEnd('/')
+    private val root = baseUrl.trim().toHttpUrlOrNull()
+        ?.takeIf { it.query == null && it.fragment == null }
     private val jsonMediaType = "application/json; charset=utf-8".toMediaType()
 
     override suspend fun login(email: String, password: String): DataResult<LoginSession> =
         withContext(Dispatchers.IO) {
-            if (root.isEmpty()) return@withContext unavailable()
+            val url = endpoint("auth/login") ?: return@withContext unavailable()
             val payload = JSONObject()
                 .put("email", email.trim())
                 .put("password", password)
             val request = Request.Builder()
-                .url(endpoint("auth/login"))
+                .url(url)
                 .post(payload.toString().toRequestBody(jsonMediaType))
                 .build()
             try {
@@ -63,7 +66,8 @@ class ApiHewanRepository(
         }
 
     override suspend fun getDaftar(): DataResult<List<Hewan>> = withContext(Dispatchers.IO) {
-        val request = authorizedRequest("hewan") ?: return@withContext unauthorized()
+        val url = endpoint("hewan") ?: return@withContext unavailable()
+        val request = authorizedRequest(url) ?: return@withContext unauthorized()
         try {
             client.newCall(request).execute().use { response ->
                 val body = response.body?.string().orEmpty()
@@ -81,7 +85,8 @@ class ApiHewanRepository(
     }
 
     override suspend fun getDetail(id: String): DataResult<Hewan> = withContext(Dispatchers.IO) {
-        val request = authorizedRequest("hewan/${pathSegment(id)}") ?: return@withContext unauthorized()
+        val url = endpoint("hewan/${pathSegment(id)}") ?: return@withContext unavailable()
+        val request = authorizedRequest(url) ?: return@withContext unauthorized()
         try {
             client.newCall(request).execute().use { response ->
                 val body = response.body?.string().orEmpty()
@@ -99,21 +104,24 @@ class ApiHewanRepository(
     }
 
     override suspend fun tambah(input: HewanInput): DataResult<Unit> = withContext(Dispatchers.IO) {
+        val url = endpoint("hewan") ?: return@withContext unavailable()
         val body = inputPayload(input).toString().toRequestBody(jsonMediaType)
-        val request = authorizedRequest("hewan", postBody = body) ?: return@withContext unauthorized()
+        val request = authorizedRequest(url, postBody = body) ?: return@withContext unauthorized()
         mutate(request)
     }
 
     override suspend fun ubah(id: String, input: HewanInput): DataResult<Unit> =
         withContext(Dispatchers.IO) {
+            val url = endpoint("hewan/${pathSegment(id)}") ?: return@withContext unavailable()
             val body = inputPayload(input).toString().toRequestBody(jsonMediaType)
-            val request = authorizedRequest("hewan/${pathSegment(id)}", putBody = body)
+            val request = authorizedRequest(url, putBody = body)
                 ?: return@withContext unauthorized()
             mutate(request)
         }
 
     override suspend fun hapus(id: String): DataResult<Unit> = withContext(Dispatchers.IO) {
-        val request = authorizedRequest("hewan/${pathSegment(id)}", delete = true)
+        val url = endpoint("hewan/${pathSegment(id)}") ?: return@withContext unavailable()
+        val request = authorizedRequest(url, delete = true)
             ?: return@withContext unauthorized()
         mutate(request)
     }
@@ -133,14 +141,14 @@ class ApiHewanRepository(
     }
 
     private fun authorizedRequest(
-        path: String,
+        url: HttpUrl,
         postBody: okhttp3.RequestBody? = null,
         putBody: okhttp3.RequestBody? = null,
         delete: Boolean = false,
     ): Request? {
         val token = sessionManager.token ?: return null
         val builder = Request.Builder()
-            .url(endpoint(path))
+            .url(url)
             .header("Authorization", "Bearer $token")
             .header("Accept", "application/json")
         when {
@@ -172,7 +180,10 @@ class ApiHewanRepository(
     private fun unavailable(): DataResult.Failure =
         DataResult.Failure(FailureKind.UNAVAILABLE)
 
-    private fun endpoint(path: String): String = "$root/api/v1/$path"
+    private fun endpoint(path: String): HttpUrl? = root?.newBuilder()
+        ?.addPathSegments("api/v1")
+        ?.addEncodedPathSegments(path)
+        ?.build()
 
     private fun pathSegment(value: String): String =
         URLEncoder.encode(value, Charsets.UTF_8.name()).replace("+", "%20")
