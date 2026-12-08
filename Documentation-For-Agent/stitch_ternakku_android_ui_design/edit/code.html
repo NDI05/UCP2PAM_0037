@@ -1,0 +1,202 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit ternak — TernakKu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#214B39',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDEFE2',
+        'on-primary-container': '#182720',
+        'secondary-container': '#E9EEEA',
+        'on-secondary-container': '#182720',
+        'background': '#F4F7F3',
+        'on-background': '#182720',
+        'surface': '#FFFFFF',
+        'on-surface': '#182720',
+        'surface-variant': '#E9EEEA',
+        'on-surface-variant': '#486156',
+        'outline': '#486156',
+        'outline-variant': '#D6E1D8',
+        'error': '#A32620',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690004',
+        'inverse-surface': '#182720',
+        'inverse-on-surface': '#F4F7F3',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'grid-1': '4px',
+        'grid-2': '8px',
+        'grid-3': '12px',
+        'grid-4': '16px',
+        'page-margin': '20px',
+        'grid-6': '24px',
+        'grid-8': '32px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Roboto"', 'sans-serif'],
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Android Status Bar -->
+  <div class="w-full px-page-margin pt-grid-3 pb-grid-1 flex items-center justify-between text-on-surface-variant" aria-hidden="true">
+    <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">09:45</span>
+    <div class="flex items-center gap-grid-1">
+      <span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span>
+      <span class="material-symbols-outlined text-[16px]">wifi</span>
+      <span class="material-symbols-outlined text-[16px]">battery_full</span>
+    </div>
+  </div>
+
+  <!-- Top App Bar with Back (discards unsaved changes) -->
+  <header class="w-full px-page-margin py-grid-3 flex items-center gap-grid-2 border-b border-outline-variant bg-background sticky top-0 z-10">
+    <!-- COMPONENT: button-icon -->
+    <a href="../detail/Detail.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Kembali ke detail ternak" class="inline-flex items-center justify-center w-touch-target h-touch-target -ml-grid-3 rounded-full text-on-surface hover:bg-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_back</span>
+    </a>
+    <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Edit ternak</h1>
+  </header>
+
+  <form action="../detail/Detail.html" method="get" class="flex-1 flex flex-col max-w-md w-full mx-auto">
+    <input type="hidden" name="toast" value="updated">
+
+    <div class="flex-1 flex flex-col px-page-margin pt-grid-4 pb-grid-6 gap-grid-4 overflow-y-auto">
+      <!-- Nama ternak (pre-filled from Detail) -->
+      <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-grid-1">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Nama ternak</span>
+        <input type="text" value="Sapi Lembu" required class="w-full min-h-touch-target px-grid-4 py-grid-3 rounded-md border border-outline-variant bg-surface text-on-surface font-body text-body-lg focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+      </label>
+
+      <!-- Jenis ternak (Dropdown) -->
+      <label data-component-id="select-jenis" data-component-type="select" data-component-variant="outlined" class="flex flex-col gap-grid-1">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Jenis ternak</span>
+        <div class="relative flex items-center">
+          <select name="jenis" required class="w-full min-h-touch-target pl-grid-4 pr-10 py-grid-3 rounded-md border border-outline-variant bg-surface text-on-surface font-body text-body-lg appearance-none bg-none focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            <option value disabled>Pilih jenis ternak</option>
+            <option value="Sapi" selected>Sapi</option>
+            <option value="Kambing">Kambing</option>
+            <option value="Domba">Domba</option>
+            <option value="Kerbau">Kerbau</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+          <span class="material-symbols-outlined text-[22px] text-on-surface-variant absolute right-3.5 pointer-events-none" aria-hidden="true">expand_more</span>
+        </div>
+      </label>
+
+      <!-- Harga -->
+      <label data-component-id="input-field-currency" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-grid-1">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Harga</span>
+        <div class="relative flex items-center">
+          <span data-design-text-token="body-lg" class="font-body text-body-lg font-medium text-on-surface-variant absolute left-4 pointer-events-none">Rp</span>
+          <input type="text" inputmode="numeric" value="18500000" required class="w-full min-h-touch-target pl-12 pr-grid-4 py-grid-3 rounded-md border border-outline-variant bg-surface text-on-surface font-body text-body-lg tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+        </div>
+      </label>
+
+      <!-- Tanggal lahir (opsional) -->
+      <label data-component-id="input-field-date" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-grid-1">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Tanggal lahir (opsional)</span>
+        <input type="date" value="2024-08-12" class="w-full min-h-touch-target px-grid-4 py-grid-3 rounded-md border border-outline-variant bg-surface text-on-surface font-body text-body-lg focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+      </label>
+
+      <!-- Status -->
+      <fieldset class="flex flex-col gap-grid-2">
+        <legend data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface mb-grid-1">Status</legend>
+        <div class="grid grid-cols-2 gap-grid-3">
+          <button type="button" data-status="tersedia" aria-pressed="true" class="status-btn inline-flex items-center justify-center gap-grid-2 min-h-touch-target px-grid-4 py-grid-2 rounded-md border border-primary bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+            <span data-design-text-token="label-lg">Tersedia</span>
+          </button>
+          <button type="button" data-status="terjual" aria-pressed="false" class="status-btn inline-flex items-center justify-center gap-grid-2 min-h-touch-target px-grid-4 py-grid-2 rounded-md border border-outline-variant bg-surface text-on-surface-variant font-label text-label-lg hover:bg-secondary-container">
+            <span data-design-text-token="label-lg">Terjual</span>
+          </button>
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- Sticky Bottom Action Bar -->
+    <div class="px-page-margin py-grid-4 border-t border-outline-variant bg-background sticky bottom-0">
+      <!-- COMPONENT: button-primary -->
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center min-h-touch-target px-grid-6 py-grid-3 rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-opacity duration-state-change">
+        <span data-design-text-token="label-lg">Simpan perubahan</span>
+      </button>
+    </div>
+  </form>
+
+  <!-- Android Navigation Inset -->
+  <div class="w-full pb-grid-2 pt-grid-1 flex justify-center bg-background" aria-hidden="true">
+    <div class="w-28 h-1 rounded-full bg-outline-variant"></div>
+  </div>
+
+  <script>
+    (function () {
+      var statusBtns = document.querySelectorAll('.status-btn');
+      statusBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          statusBtns.forEach(function (b) {
+            var active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            b.className = active
+              ? 'status-btn inline-flex items-center justify-center gap-grid-2 min-h-touch-target px-grid-4 py-grid-2 rounded-md border border-primary bg-primary-container text-on-primary-container font-label text-label-lg'
+              : 'status-btn inline-flex items-center justify-center gap-grid-2 min-h-touch-target px-grid-4 py-grid-2 rounded-md border border-outline-variant bg-surface text-on-surface-variant font-label text-label-lg hover:bg-secondary-container';
+            b.innerHTML = (active ? '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>' : '') +
+              '<span data-design-text-token="label-lg">' + (b.getAttribute('data-status') === 'tersedia' ? 'Tersedia' : 'Terjual') + '</span>';
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katalog ternak — TernakKu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#214B39',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDEFE2',
+        'on-primary-container': '#182720',
+        'secondary-container': '#E9EEEA',
+        'on-secondary-container': '#182720',
+        'background': '#F4F7F3',
+        'on-background': '#182720',
+        'surface': '#FFFFFF',
+        'on-surface': '#182720',
+        'surface-variant': '#E9EEEA',
+        'on-surface-variant': '#486156',
+        'outline': '#486156',
+        'outline-variant': '#D6E1D8',
+        'error': '#A32620',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690004',
+        'inverse-surface': '#182720',
+        'inverse-on-surface': '#F4F7F3',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'grid-1': '4px',
+        'grid-2': '8px',
+        'grid-3': '12px',
+        'grid-4': '16px',
+        'page-margin': '20px',
+        'grid-6': '24px',
+        'grid-8': '32px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Roboto"', 'sans-serif'],
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Android Status Bar -->
+  <div class="w-full px-page-margin pt-grid-3 pb-grid-1 flex items-center justify-between text-on-surface-variant bg-background" aria-hidden="true">
+    <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">09:42</span>
+    <div class="flex items-center gap-grid-1">
+      <span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span>
+      <span class="material-symbols-outlined text-[16px]">wifi</span>
+      <span class="material-symbols-outlined text-[16px]">battery_full</span>
+    </div>
+  </div>
+
+  <!-- Top App Bar -->
+  <header class="w-full px-page-margin py-grid-3 flex items-center justify-between border-b border-outline-variant bg-background sticky top-0 z-10">
+    <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Katalog ternak</h1>
+    <a href="../konfirmasi-keluar/KonfirmasiKeluar.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" aria-label="Keluar dari TernakKu" class="inline-flex items-center justify-center gap-grid-2 min-h-touch-target px-grid-3 py-grid-2 rounded-md text-on-surface hover:bg-secondary-container font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+      <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">logout</span>
+      <span data-design-text-token="label-lg">Keluar</span>
+    </a>
+  </header>
+
+  <main class="flex-1 flex flex-col px-page-margin pt-grid-4 pb-grid-6 gap-grid-4 max-w-md w-full mx-auto">
+
+    <!-- Search Field -->
+    <!-- COMPONENT: input-field-icon -->
+    <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-grid-1">
+      <span data-design-text-token="label-lg" class="sr-only font-label text-label-lg">Cari nama atau jenis</span>
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined text-[20px] text-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+        <input id="search-input" type="search" placeholder="Cari nama atau jenis" class="w-full min-h-touch-target pl-11 pr-grid-4 py-grid-3 rounded-md border border-outline-variant bg-surface text-on-surface font-body text-body-lg placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+      </div>
+    </label>
+
+    <!-- Primary CTA -->
+    <!-- COMPONENT: button-with-icon -->
+    <a href="../tambah/Tambah.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-grid-2 min-h-touch-target px-page-margin py-grid-3 rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-opacity duration-state-change">
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+      <span data-design-text-token="label-lg">Tambah ternak</span>
+    </a>
+
+    <!-- Livestock List -->
+    <section aria-label="Daftar ternak" id="catalog-list" class="flex flex-col gap-grid-3 pt-grid-1">
+
+      <!-- Row 1: Sapi Lembu -->
+      <!-- COMPONENT: card-interactive -->
+      <a href="../detail/Detail.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" data-search="sapi lembu sapi" class="catalog-item flex items-start gap-grid-3 p-grid-4 rounded-md bg-surface border border-outline-variant hover:bg-secondary-container/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+        <div class="w-11 h-11 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0" aria-hidden="true">
+          <span class="material-symbols-outlined text-[22px]">pets</span>
+        </div>
+        <div class="flex-1 min-w-0 flex flex-wrap items-start justify-between gap-x-grid-3 gap-y-grid-2">
+          <div class="min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Sapi Lembu</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Sapi</p>
+          </div>
+          <div class="flex flex-col items-end gap-grid-1 shrink-0">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">Rp18.500.000</span>
+            <!-- COMPONENT: chip-tersedia -->
+            <span data-component-id="chip-tersedia" data-component-type="chip" data-component-variant="action" data-design-text-token="label-lg" class="inline-flex items-center px-grid-3 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-lg">Tersedia</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Row 2: Kambing Bima -->
+      <!-- COMPONENT: card-interactive -->
+      <a href="../detail/Detail.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" data-search="kambing bima kambing" class="catalog-item flex items-start gap-grid-3 p-grid-4 rounded-md bg-surface border border-outline-variant hover:bg-secondary-container/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+        <div class="w-11 h-11 rounded-sm bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0" aria-hidden="true">
+          <span class="material-symbols-outlined text-[22px]">pets</span>
+        </div>
+        <div class="flex-1 min-w-0 flex flex-wrap items-start justify-between gap-x-grid-3 gap-y-grid-2">
+          <div class="min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Kambing Bima</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Kambing</p>
+          </div>
+          <div class="flex flex-col items-end gap-grid-1 shrink-0">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">Rp3.200.000</span>
+            <!-- COMPONENT: chip-terjual -->
+            <span data-component-id="chip-terjual" data-component-type="chip" data-component-variant="action" data-design-text-token="label-lg" class="inline-flex items-center px-grid-3 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-lg">Terjual</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Row 3: Domba Garut -->
+      <!-- COMPONENT: card-interactive -->
+      <a href="../detail/Detail.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" data-search="domba garut domba" class="catalog-item flex items-start gap-grid-3 p-grid-4 rounded-md bg-surface border border-outline-variant hover:bg-secondary-container/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+        <div class="w-11 h-11 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0" aria-hidden="true">
+          <span class="material-symbols-outlined text-[22px]">pets</span>
+        </div>
+        <div class="flex-1 min-w-0 flex flex-wrap items-start justify-between gap-x-grid-3 gap-y-grid-2">
+          <div class="min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Domba Garut</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Domba</p>
+          </div>
+          <div class="flex flex-col items-end gap-grid-1 shrink-0">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">Rp4.750.000</span>
+            <!-- COMPONENT: chip-tersedia -->
+            <span data-component-id="chip-tersedia" data-component-type="chip" data-component-variant="action" data-design-text-token="label-lg" class="inline-flex items-center px-grid-3 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-lg">Tersedia</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Row 4: Sapi Brahman -->
+      <!-- COMPONENT: card-interactive -->
+      <a href="../detail/Detail.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" data-search="sapi brahman sapi" class="catalog-item flex items-start gap-grid-3 p-grid-4 rounded-md bg-surface border border-outline-variant hover:bg-secondary-container/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+        <div class="w-11 h-11 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0" aria-hidden="true">
+          <span class="material-symbols-outlined text-[22px]">pets</span>
+        </div>
+        <div class="flex-1 min-w-0 flex flex-wrap items-start justify-between gap-x-grid-3 gap-y-grid-2">
+          <div class="min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Sapi Brahman</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Sapi</p>
+          </div>
+          <div class="flex flex-col items-end gap-grid-1 shrink-0">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">Rp22.000.000</span>
+            <!-- COMPONENT: chip-tersedia -->
+            <span data-component-id="chip-tersedia" data-component-type="chip" data-component-variant="action" data-design-text-token="label-lg" class="inline-flex items-center px-grid-3 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-lg">Tersedia</span>
+          </div>
+        </div>
+      </a>
+
+    </section>
+
+    <!-- No-results state (shown dynamically when search yields 0 matches) -->
+    <section id="no-results-box" class="hidden flex-col items-center text-center py-grid-8 px-grid-4 gap-grid-3">
+      <span class="material-symbols-outlined text-[36px] text-on-surface-variant" aria-hidden="true">search_off</span>
+      <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Tidak ada ternak yang cocok</p>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Coba kata kunci lain atau hapus pencarian.</p>
+      <button id="clear-search-btn" type="button" class="inline-flex items-center justify-center min-h-touch-target px-page-margin py-grid-2 rounded-md border border-outline-variant bg-surface text-primary font-label text-label-lg hover:bg-secondary-container">
+        <span data-design-text-token="label-lg">Hapus pencarian</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- Snackbar (shown via ?toast=added or ?toast=deleted) -->
+  <div id="snackbar" class="hidden fixed bottom-8 left-1/2 -translate-x-1/2 w-[calc(100%-40px)] max-w-sm z-30">
+    <!-- COMPONENT: toast-success -->
+    <div role="status" aria-live="polite" data-component-id="toast-success" data-component-type="toast" data-component-variant="success" class="flex items-center justify-between gap-grid-3 px-grid-4 py-grid-3 rounded-md bg-inverse-surface text-inverse-on-surface">
+      <div class="flex items-center gap-grid-2">
+        <span class="material-symbols-outlined text-[20px] text-primary-container" aria-hidden="true">check_circle</span>
+        <span id="snackbar-text" data-design-text-token="body-md" class="font-body text-body-md">Ternak ditambahkan</span>
+      </div>
+      <button id="snackbar-close" type="button" aria-label="Tutup notifikasi" class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-surface/10 text-inverse-on-surface">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Android Navigation Inset -->
+  <div class="w-full pb-grid-2 pt-grid-2 flex justify-center" aria-hidden="true">
+    <div class="w-28 h-1 rounded-full bg-outline-variant"></div>
+  </div>
+
+  <script>
+    (function () {
+      var searchInput = document.getElementById('search-input');
+      var items = document.querySelectorAll('.catalog-item');
+      var noResults = document.getElementById('no-results-box');
+      var clearBtn = document.getElementById('clear-search-btn');
+      function filterList() {
+        var q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        var visible = 0;
+        items.forEach(function (el) {
+          var text = (el.getAttribute('data-search') || '').toLowerCase();
+          var match = !q || text.indexOf(q) !== -1;
+          el.classList.toggle('hidden', !match);
+          if (match) visible++;
+        });
+        if (noResults) {
+          noResults.classList.toggle('hidden', visible > 0);
+          noResults.classList.toggle('flex', visible === 0);
+        }
+      }
+      if (searchInput) searchInput.addEventListener('input', filterList);
+      if (clearBtn && searchInput) {
+        clearBtn.addEventListener('click', function () {
+          searchInput.value = '';
+          filterList();
+          searchInput.focus();
+        });
+      }
+
+      var params = new URLSearchParams(window.location.search);
+      var toast = params.get('toast');
+      var snackbar = document.getElementById('snackbar');
+      var snackbarText = document.getElementById('snackbar-text');
+      var snackbarClose = document.getElementById('snackbar-close');
+      if (snackbar && snackbarText && toast) {
+        if (toast === 'added') snackbarText.textContent = 'Ternak ditambahkan';
+        else if (toast === 'deleted') snackbarText.textContent = 'Ternak dihapus';
+        if (toast === 'added' || toast === 'deleted') snackbar.classList.remove('hidden');
+      }
+      if (snackbarClose && snackbar) {
+        snackbarClose.addEventListener('click', function () {
+          snackbar.classList.add('hidden');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

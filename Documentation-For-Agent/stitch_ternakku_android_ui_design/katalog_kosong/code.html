@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katalog ternak — Kosong — TernakKu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#214B39',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDEFE2',
+        'on-primary-container': '#182720',
+        'secondary-container': '#E9EEEA',
+        'on-secondary-container': '#182720',
+        'background': '#F4F7F3',
+        'on-background': '#182720',
+        'surface': '#FFFFFF',
+        'on-surface': '#182720',
+        'surface-variant': '#E9EEEA',
+        'on-surface-variant': '#486156',
+        'outline': '#486156',
+        'outline-variant': '#D6E1D8',
+        'error': '#A32620',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690004',
+        'inverse-surface': '#182720',
+        'inverse-on-surface': '#F4F7F3',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'grid-1': '4px',
+        'grid-2': '8px',
+        'grid-3': '12px',
+        'grid-4': '16px',
+        'page-margin': '20px',
+        'grid-6': '24px',
+        'grid-8': '32px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Roboto"', 'sans-serif'],
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Android Status Bar -->
+  <div class="w-full px-page-margin pt-grid-3 pb-grid-1 flex items-center justify-between text-on-surface-variant" aria-hidden="true">
+    <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">09:42</span>
+    <div class="flex items-center gap-grid-1">
+      <span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span>
+      <span class="material-symbols-outlined text-[16px]">wifi</span>
+      <span class="material-symbols-outlined text-[16px]">battery_full</span>
+    </div>
+  </div>
+
+  <!-- Top App Bar -->
+  <header class="w-full px-page-margin py-grid-3 flex items-center justify-between border-b border-outline-variant bg-background">
+    <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Katalog ternak</h1>
+    <a href="../konfirmasi-keluar/KonfirmasiKeluar.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" aria-label="Keluar dari TernakKu" class="inline-flex items-center justify-center gap-grid-2 min-h-touch-target px-grid-3 py-grid-2 rounded-md text-on-surface hover:bg-secondary-container font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+      <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">logout</span>
+      <span data-design-text-token="label-lg">Keluar</span>
+    </a>
+  </header>
+
+  <main class="flex-1 flex flex-col items-center justify-center px-page-margin py-grid-8 max-w-md w-full mx-auto text-center gap-grid-4">
+    <div class="w-16 h-16 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center" aria-hidden="true">
+      <span class="material-symbols-outlined text-[32px]">inventory_2</span>
+    </div>
+    <div class="flex flex-col gap-grid-1">
+      <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Belum ada data ternak</h2>
+      <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">Tambahkan catatan ternak pertama untuk memulai katalog peternakan.</p>
+    </div>
+    <!-- COMPONENT: button-with-icon -->
+    <a href="../tambah/Tambah.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-grid-2 min-h-touch-target px-grid-6 py-grid-3 rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-opacity duration-state-change">
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+      <span data-design-text-token="label-lg">Tambah ternak</span>
+    </a>
+  </main>
+
+  <!-- Android Navigation Inset -->
+  <div class="w-full pb-grid-2 pt-grid-2 flex justify-center" aria-hidden="true">
+    <div class="w-28 h-1 rounded-full bg-outline-variant"></div>
+  </div>
+
+
+
+</body></html>
