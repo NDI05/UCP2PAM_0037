@@ -24,6 +24,40 @@ class DemoHewanRepositoryTest {
     }
 
     @Test
+    fun `register creates an account that can log in`() = runTest {
+        val registered = repository.register(
+            username = "  petugasbaru ",
+            email = " BARU@Example.id ",
+            password = "rahasia123",
+        )
+        require(registered is DataResult.Success)
+        assertEquals("petugasbaru", registered.data.username)
+        assertEquals("baru@example.id", registered.data.email)
+
+        val login = repository.login("BARU@example.id", "rahasia123")
+        require(login is DataResult.Success)
+        assertEquals("baru@example.id", login.data.email)
+    }
+
+    @Test
+    fun `register rejects duplicate email or username`() = runTest {
+        repository.register("petugasbaru", "baru@example.id", "rahasia123")
+
+        assertEquals(
+            DataResult.Failure(FailureKind.DUPLICATE),
+            repository.register("petugasbaru", "lain@example.id", "rahasia123"),
+        )
+        assertEquals(
+            DataResult.Failure(FailureKind.DUPLICATE),
+            repository.register("lainlagi", "baru@example.id", "rahasia123"),
+        )
+        assertEquals(
+            DataResult.Failure(FailureKind.DUPLICATE),
+            repository.register(DemoFixtures.USERNAME, "lain@example.id", "rahasia123"),
+        )
+    }
+
+    @Test
     fun `catalog starts with fixtures`() = runTest {
         val result = repository.getDaftar()
         require(result is DataResult.Success)

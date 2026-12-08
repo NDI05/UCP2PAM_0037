@@ -24,6 +24,10 @@ class ApiHewanRepositoryTest {
             val repository = ApiHewanRepository(baseUrl, manager)
 
             assertEquals(unavailable, repository.login("test@example.invalid", "test"))
+            assertEquals(
+                unavailable,
+                repository.register("petugasbaru", "test@example.invalid", "rahasia123"),
+            )
             assertEquals(unavailable, repository.getDaftar())
             assertEquals(unavailable, repository.getDetail("1"))
             assertEquals(unavailable, repository.tambah(input))
