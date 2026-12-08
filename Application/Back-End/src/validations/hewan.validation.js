@@ -1,4 +1,5 @@
 const { body, param } = require('express-validator');
+const { isValidCalendarDate, todayInJakarta } = require('../utils/date');
 
 const MAX_MYSQL_INT = 2147483647;
 
@@ -23,12 +24,11 @@ function hewanFields(isUpdate = false) {
 
   return [
     ...required,
-    body('tanggal_lahir').optional().custom((value) => {
-      if (value === null) return true;
-      if (typeof value !== 'string' || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return false;
-      const date = new Date(`${value}T00:00:00Z`);
-      return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
-    }).withMessage('Tanggal lahir harus menggunakan format YYYY-MM-DD atau null'),
+    body('tanggal_lahir').optional()
+      .custom((value) => value === null || isValidCalendarDate(value))
+      .withMessage('Tanggal lahir harus berupa tanggal kalender YYYY-MM-DD atau null').bail()
+      .custom((value) => value === null || value <= todayInJakarta())
+      .withMessage('Tanggal lahir tidak boleh melewati hari ini'),
     body('status').optional()
       .isString().withMessage('Status harus berupa teks').bail()
       .isIn(['tersedia', 'terjual']).withMessage('Status harus tersedia atau terjual'),
