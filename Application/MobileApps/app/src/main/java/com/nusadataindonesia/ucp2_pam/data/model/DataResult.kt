@@ -5,6 +5,7 @@ sealed interface DataResult<out T> {
     data class Failure(
         val kind: FailureKind,
         val fieldErrors: Map<RegisterField, String> = emptyMap(),
+        val hewanFieldErrors: Map<HewanField, String> = emptyMap(),
     ) : DataResult<Nothing>
 }
 

@@ -30,6 +30,11 @@ data class HewanInput(
     val tanggalLahir: LocalDate?,
 )
 
+/** Field payload hewan yang dapat ditolak server dan perlu ditandai di formulir. */
+enum class HewanField {
+    TANGGAL_LAHIR,
+}
+
 data class LoginSession(
     val token: String,
     val email: String,

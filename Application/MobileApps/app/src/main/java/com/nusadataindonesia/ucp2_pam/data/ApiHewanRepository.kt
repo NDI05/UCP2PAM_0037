@@ -3,6 +3,7 @@ package com.nusadataindonesia.ucp2_pam.data
 import com.nusadataindonesia.ucp2_pam.data.model.DataResult
 import com.nusadataindonesia.ucp2_pam.data.model.FailureKind
 import com.nusadataindonesia.ucp2_pam.data.model.Hewan
+import com.nusadataindonesia.ucp2_pam.data.model.HewanField
 import com.nusadataindonesia.ucp2_pam.data.model.HewanInput
 import com.nusadataindonesia.ucp2_pam.data.model.LoginSession
 import com.nusadataindonesia.ucp2_pam.data.model.RegisterField
@@ -172,8 +173,15 @@ class ApiHewanRepository(
     private fun mutate(request: Request): DataResult<Unit> {
         return try {
             client.newCall(request).execute().use { response ->
-                if (response.isSuccessful) DataResult.Success(Unit)
-                else failure(response)
+                val body = response.body?.string().orEmpty()
+                when {
+                    response.isSuccessful -> DataResult.Success(Unit)
+                    response.code == 400 -> DataResult.Failure(
+                        kind = FailureKind.VALIDATION,
+                        hewanFieldErrors = parseHewanFieldErrors(body),
+                    )
+                    else -> failure(response)
+                }
             }
         } catch (exception: IOException) {
             DataResult.Failure(FailureKind.NETWORK)
@@ -284,6 +292,23 @@ class ApiHewanRepository(
         "password" -> RegisterField.PASSWORD
         "confirmation", "confirmpassword", "password_confirmation", "passwordconfirmation" ->
             RegisterField.CONFIRMATION
+        else -> null
+    }
+
+    private fun parseHewanFieldErrors(body: String): Map<HewanField, String> {
+        val json = runCatching { JSONObject(body) }.getOrNull() ?: return emptyMap()
+        val errors = json.optJSONArray("errors") ?: return emptyMap()
+        val result = LinkedHashMap<HewanField, String>()
+        for (index in 0 until errors.length()) {
+            val item = errors.optJSONObject(index) ?: continue
+            val field = hewanField(item.optString("field")) ?: continue
+            result[field] = item.optString("message").trim()
+        }
+        return result
+    }
+
+    private fun hewanField(raw: String): HewanField? = when (raw.trim().lowercase(Locale.ROOT)) {
+        "tanggal_lahir", "tanggallahir", "tanggal lahir" -> HewanField.TANGGAL_LAHIR
         else -> null
     }
 
