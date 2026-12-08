@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +45,8 @@ import com.nusadataindonesia.ucp2_pam.ui.components.AppTextField
 import com.nusadataindonesia.ucp2_pam.ui.components.ErrorBanner
 import com.nusadataindonesia.ucp2_pam.ui.components.PasswordField
 import com.nusadataindonesia.ucp2_pam.ui.components.PrimaryButton
+import com.nusadataindonesia.ucp2_pam.ui.components.SecondaryOutlinedButton
+import com.nusadataindonesia.ucp2_pam.ui.components.SuccessBanner
 import com.nusadataindonesia.ucp2_pam.ui.theme.AppRadius
 import com.nusadataindonesia.ucp2_pam.ui.theme.AppSizes
 import com.nusadataindonesia.ucp2_pam.ui.theme.AppSpacing
@@ -52,14 +55,24 @@ import com.nusadataindonesia.ucp2_pam.ui.theme.AppSpacing
 fun LoginRoute(
     viewModel: LoginViewModel,
     sessionExpired: Boolean,
+    onRegister: () -> Unit,
+    registeredEmail: String?,
+    onRegisteredNoticeShown: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(registeredEmail) {
+        if (registeredEmail != null) {
+            viewModel.onRegistrationSucceeded(registeredEmail)
+            onRegisteredNoticeShown()
+        }
+    }
     LoginScreen(
         state = state,
         sessionExpired = sessionExpired,
         onEmailChange = viewModel::onEmailChange,
         onPasswordChange = viewModel::onPasswordChange,
         onTogglePassword = viewModel::togglePasswordVisibility,
+        onRegister = onRegister,
         onSubmit = viewModel::submit,
     )
 }
@@ -71,9 +84,12 @@ fun LoginScreen(
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onTogglePassword: () -> Unit,
+    onRegister: () -> Unit,
     onSubmit: () -> Unit,
 ) {
-    val showExpiredBanner = sessionExpired && state.banner == null
+    val showExpiredBanner = sessionExpired &&
+        state.banner == null &&
+        !state.registrationSucceeded
     val bannerText = when (state.banner) {
         LoginBanner.INVALID_CREDENTIALS -> stringResource(R.string.login_error_credentials)
         LoginBanner.CONNECTION -> stringResource(R.string.login_error_connection)
@@ -161,7 +177,15 @@ fun LoginScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            if (bannerText != null) {
+            if (state.registrationSucceeded) {
+                Spacer(Modifier.height(AppSpacing.grid4))
+                SuccessBanner(
+                    message = stringResource(
+                        R.string.login_registration_success,
+                        state.email,
+                    ),
+                )
+            } else if (bannerText != null) {
                 Spacer(Modifier.height(AppSpacing.grid4))
                 ErrorBanner(message = bannerText)
             }
@@ -203,6 +227,19 @@ fun LoginScreen(
                 loading = state.isSubmitting,
                 loadingText = stringResource(R.string.login_processing),
                 modifier = Modifier.padding(top = AppSpacing.grid2),
+            )
+            Spacer(Modifier.height(AppSpacing.grid4))
+            Text(
+                text = stringResource(R.string.login_register_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(AppSpacing.grid2))
+            SecondaryOutlinedButton(
+                text = stringResource(R.string.login_register),
+                onClick = onRegister,
+                enabled = !state.isSubmitting,
+                modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(AppSpacing.grid6))
         }

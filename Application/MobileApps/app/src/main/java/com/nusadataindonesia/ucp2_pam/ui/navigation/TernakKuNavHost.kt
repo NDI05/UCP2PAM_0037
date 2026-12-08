@@ -3,7 +3,9 @@ package com.nusadataindonesia.ucp2_pam.ui.navigation
 import android.net.Uri
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -20,13 +22,17 @@ import com.nusadataindonesia.ucp2_pam.ui.form.AddHewanRoute
 import com.nusadataindonesia.ucp2_pam.ui.form.EditHewanRoute
 import com.nusadataindonesia.ucp2_pam.ui.login.LoginRoute
 import com.nusadataindonesia.ucp2_pam.ui.login.LoginViewModel
+import com.nusadataindonesia.ucp2_pam.ui.register.RegisterRoute
+import com.nusadataindonesia.ucp2_pam.ui.register.RegisterViewModel
 
 private object Routes {
     const val Login = "masuk"
+    const val Register = "daftar"
     const val Catalog = "katalog"
     const val Detail = "detail/{id}"
     const val Add = "tambah"
     const val Edit = "edit/{id}"
+    const val RegisteredEmailKey = "registered_email"
 
     fun detail(id: String): String = "detail/${Uri.encode(id)}"
     fun edit(id: String): String = "edit/${Uri.encode(id)}"
@@ -47,13 +53,36 @@ fun TernakKuNavHost(
         modifier = Modifier.fillMaxSize(),
     ) {
         if (!authenticated) {
-            composable(Routes.Login) {
+            composable(Routes.Login) { entry ->
                 val viewModel: LoginViewModel = viewModel(
                     factory = LoginViewModel.factory(container),
                 )
+                val registeredEmail by entry.savedStateHandle
+                    .getStateFlow<String?>(Routes.RegisteredEmailKey, null)
+                    .collectAsStateWithLifecycle()
                 LoginRoute(
                     viewModel = viewModel,
                     sessionExpired = sessionEndReason == SessionEndReason.EXPIRED,
+                    onRegister = { navController.navigate(Routes.Register) },
+                    registeredEmail = registeredEmail,
+                    onRegisteredNoticeShown = {
+                        entry.savedStateHandle[Routes.RegisteredEmailKey] = null
+                    },
+                )
+            }
+            composable(Routes.Register) {
+                val viewModel: RegisterViewModel = viewModel(
+                    factory = RegisterViewModel.factory(container),
+                )
+                RegisterRoute(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
+                    onRegistered = { email ->
+                        navController.previousBackStackEntry
+                            ?.savedStateHandle
+                            ?.set(Routes.RegisteredEmailKey, email)
+                        navController.popBackStack()
+                    },
                 )
             }
         } else {

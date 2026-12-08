@@ -87,6 +87,7 @@ private fun PreviewMasuk() {
             onEmailChange = {},
             onPasswordChange = {},
             onTogglePassword = {},
+            onRegister = {},
             onSubmit = {},
         )
     }
@@ -113,6 +114,7 @@ private fun PreviewMasukValidasiGagal() {
             onEmailChange = {},
             onPasswordChange = {},
             onTogglePassword = {},
+            onRegister = {},
             onSubmit = {},
         )
     }
@@ -442,6 +444,7 @@ private fun PreviewSesiBerakhir() {
             onEmailChange = {},
             onPasswordChange = {},
             onTogglePassword = {},
+            onRegister = {},
             onSubmit = {},
         )
     }

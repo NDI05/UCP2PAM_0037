@@ -10,6 +10,7 @@ import com.nusadataindonesia.ucp2_pam.data.SessionManager
 import com.nusadataindonesia.ucp2_pam.data.model.DataResult
 import com.nusadataindonesia.ucp2_pam.data.model.FailureKind
 import com.nusadataindonesia.ucp2_pam.domain.LoginValidator
+import com.nusadataindonesia.ucp2_pam.domain.RegisterValidator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,6 +29,7 @@ data class LoginUiState(
     val emailError: Boolean = false,
     val passwordError: Boolean = false,
     val banner: LoginBanner? = null,
+    val registrationSucceeded: Boolean = false,
     val isSubmitting: Boolean = false,
 )
 
@@ -44,6 +46,7 @@ class LoginViewModel(
             email = value,
             emailError = false,
             banner = null,
+            registrationSucceeded = false,
         )
     }
 
@@ -52,6 +55,20 @@ class LoginViewModel(
             password = value,
             passwordError = false,
             banner = null,
+            registrationSucceeded = false,
+        )
+    }
+
+    fun onRegistrationSucceeded(email: String) {
+        _state.value = _state.value.copy(
+            email = RegisterValidator.normalizeEmail(email),
+            password = "",
+            passwordVisible = false,
+            emailError = false,
+            passwordError = false,
+            banner = null,
+            registrationSucceeded = true,
+            isSubmitting = false,
         )
     }
 
@@ -69,6 +86,7 @@ class LoginViewModel(
                 emailError = emailInvalid,
                 passwordError = passwordInvalid,
                 banner = null,
+                registrationSucceeded = false,
             )
             return
         }
@@ -77,6 +95,7 @@ class LoginViewModel(
             emailError = false,
             passwordError = false,
             banner = null,
+            registrationSucceeded = false,
         )
         viewModelScope.launch {
             when (val result = repository.login(current.email, current.password)) {
