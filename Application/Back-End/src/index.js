@@ -1,7 +1,7 @@
 const express = require('express');
+const environment = require('./config/environment');
 const { connectDB, db } = require('./models');
 const routes = require('./routes/v1');
-require('dotenv').config();
 
 const app = express();
 app.use(express.json());
@@ -15,19 +15,36 @@ app.get('/health', async (req, res) => {
       timestamp: new Date().toISOString(),
       database: 'Connected'
     });
-  } catch (error) {
+  } catch {
     res.status(503).json({
       status: 'DOWN',
       message: 'Database connection failed',
-      timestamp: new Date().toISOString(),
-      error: error.message
+      timestamp: new Date().toISOString()
     });
   }
 });
 app.use('/api/v1', routes);
-connectDB();
 
-const PORT = process.env.PORT;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+async function start() {
+  try {
+    await connectDB();
+    const server = app.listen(environment.port, environment.host, () => {
+      console.log(`TernakKu API siap di http://${environment.host}:${environment.port}`);
+    });
+    server.once('error', async (error) => {
+      console.error('Server tidak dapat dibuka:', error.code);
+      await db.sequelize.close();
+      process.exitCode = 1;
+    });
+  } catch {
+    console.error('MySQL tidak tersedia atau skema TernakKu belum dapat disiapkan.');
+    await db.sequelize.close();
+    process.exitCode = 1;
+  }
+}
+
+if (require.main === module) {
+  start();
+}
+
+module.exports = app;

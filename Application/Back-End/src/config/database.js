@@ -1,22 +1,15 @@
 const { Sequelize } = require('sequelize');
-require('dotenv').config();
+const { database } = require('./environment');
 
 const sequelize = new Sequelize(
-  process.env.DB_NAME, 
-  process.env.DB_USER, 
-  process.env.DB_PASSWORD, 
+  database.name,
+  database.user,
+  database.password,
   {
-    host: process.env.DB_HOST,
-    port: process.env.DB_PORT,
+    host: database.host,
+    port: database.port,
     dialect: 'mysql',
     logging: false,
-    dialectOptions: {
-      // ssl: {
-      //   require: true,
-      //   rejectUnauthorized: false,
-      // }
-      ssl : false
-    },
     pool: {
       max: 5,
       min: 0,
