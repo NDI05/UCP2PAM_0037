@@ -12,7 +12,8 @@ val localProperties = Properties().apply {
 
 fun stringBuildConfig(value: String): String = "\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\""
 
-val demoMode = providers.gradleProperty("ternakku.demo").orElse("true")
+val demoMode = providers.gradleProperty("ternakku.demo")
+    .orElse(localProperties.getProperty("ternakku.demo", "true"))
 val debugApiBaseUrl = providers.gradleProperty("ternakku.apiBaseUrl")
     .orElse(localProperties.getProperty("ternakku.apiBaseUrl", "http://127.0.0.1:3000/"))
 val releaseApiBaseUrl = providers.gradleProperty("ternakku.releaseApiBaseUrl")
