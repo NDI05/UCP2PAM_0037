@@ -1,0 +1,277 @@
+package com.nusadataindonesia.ucp2_pam.data
+
+import com.nusadataindonesia.ucp2_pam.data.model.DataResult
+import com.nusadataindonesia.ucp2_pam.data.model.FailureKind
+import com.nusadataindonesia.ucp2_pam.data.model.Hewan
+import com.nusadataindonesia.ucp2_pam.data.model.HewanInput
+import com.nusadataindonesia.ucp2_pam.data.model.LoginSession
+import com.nusadataindonesia.ucp2_pam.data.model.StatusTernak
+import com.nusadataindonesia.ucp2_pam.domain.TernakFormatters
+import java.io.IOException
+import java.math.BigDecimal
+import java.net.URLEncoder
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Klien REST untuk kontrak /api/v1. Base URL berasal dari build config,
+ * misalnya http://127.0.0.1:3000/ saat memakai ADB reverse pada Xiaomi USB.
+ */
+class ApiHewanRepository(
+    baseUrl: String,
+    private val sessionManager: SessionManager,
+    private val client: OkHttpClient = defaultClient(),
+) : HewanRepository {
+
+    private val root = baseUrl.trim().trimEnd('/')
+    private val jsonMediaType = "application/json; charset=utf-8".toMediaType()
+
+    override suspend fun login(email: String, password: String): DataResult<LoginSession> =
+        withContext(Dispatchers.IO) {
+            if (root.isEmpty()) return@withContext unavailable()
+            val payload = JSONObject()
+                .put("email", email.trim())
+                .put("password", password)
+            val request = Request.Builder()
+                .url(endpoint("auth/login"))
+                .post(payload.toString().toRequestBody(jsonMediaType))
+                .build()
+            try {
+                client.newCall(request).execute().use { response ->
+                    val body = response.body?.string().orEmpty()
+                    when {
+                        response.isSuccessful -> parseLogin(body, email)
+                        response.code == 401 || response.code == 403 ->
+                            DataResult.Failure(FailureKind.INVALID_CREDENTIALS)
+                        else -> DataResult.Failure(FailureKind.SERVER)
+                    }
+                }
+            } catch (exception: IOException) {
+                DataResult.Failure(FailureKind.NETWORK)
+            } catch (exception: Exception) {
+                if (exception is kotlinx.coroutines.CancellationException) throw exception
+                DataResult.Failure(FailureKind.SERVER)
+            }
+        }
+
+    override suspend fun getDaftar(): DataResult<List<Hewan>> = withContext(Dispatchers.IO) {
+        val request = authorizedRequest("hewan") ?: return@withContext unauthorized()
+        try {
+            client.newCall(request).execute().use { response ->
+                val body = response.body?.string().orEmpty()
+                if (!response.isSuccessful) return@use failure(response)
+                val items = parseList(body)
+                    ?: return@use DataResult.Failure(FailureKind.SERVER)
+                DataResult.Success(items)
+            }
+        } catch (exception: IOException) {
+            DataResult.Failure(FailureKind.NETWORK)
+        } catch (exception: Exception) {
+            if (exception is kotlinx.coroutines.CancellationException) throw exception
+            DataResult.Failure(FailureKind.SERVER)
+        }
+    }
+
+    override suspend fun getDetail(id: String): DataResult<Hewan> = withContext(Dispatchers.IO) {
+        val request = authorizedRequest("hewan/${pathSegment(id)}") ?: return@withContext unauthorized()
+        try {
+            client.newCall(request).execute().use { response ->
+                val body = response.body?.string().orEmpty()
+                if (!response.isSuccessful) return@use failure(response)
+                val hewan = parseDetail(body)
+                    ?: return@use DataResult.Failure(FailureKind.NOT_FOUND)
+                DataResult.Success(hewan)
+            }
+        } catch (exception: IOException) {
+            DataResult.Failure(FailureKind.NETWORK)
+        } catch (exception: Exception) {
+            if (exception is kotlinx.coroutines.CancellationException) throw exception
+            DataResult.Failure(FailureKind.SERVER)
+        }
+    }
+
+    override suspend fun tambah(input: HewanInput): DataResult<Unit> = withContext(Dispatchers.IO) {
+        val body = inputPayload(input).toString().toRequestBody(jsonMediaType)
+        val request = authorizedRequest("hewan", postBody = body) ?: return@withContext unauthorized()
+        mutate(request)
+    }
+
+    override suspend fun ubah(id: String, input: HewanInput): DataResult<Unit> =
+        withContext(Dispatchers.IO) {
+            val body = inputPayload(input).toString().toRequestBody(jsonMediaType)
+            val request = authorizedRequest("hewan/${pathSegment(id)}", putBody = body)
+                ?: return@withContext unauthorized()
+            mutate(request)
+        }
+
+    override suspend fun hapus(id: String): DataResult<Unit> = withContext(Dispatchers.IO) {
+        val request = authorizedRequest("hewan/${pathSegment(id)}", delete = true)
+            ?: return@withContext unauthorized()
+        mutate(request)
+    }
+
+    private fun mutate(request: Request): DataResult<Unit> {
+        return try {
+            client.newCall(request).execute().use { response ->
+                if (response.isSuccessful) DataResult.Success(Unit)
+                else failure(response)
+            }
+        } catch (exception: IOException) {
+            DataResult.Failure(FailureKind.NETWORK)
+        } catch (exception: Exception) {
+            if (exception is kotlinx.coroutines.CancellationException) throw exception
+            DataResult.Failure(FailureKind.SERVER)
+        }
+    }
+
+    private fun authorizedRequest(
+        path: String,
+        postBody: okhttp3.RequestBody? = null,
+        putBody: okhttp3.RequestBody? = null,
+        delete: Boolean = false,
+    ): Request? {
+        val token = sessionManager.token ?: return null
+        val builder = Request.Builder()
+            .url(endpoint(path))
+            .header("Authorization", "Bearer $token")
+            .header("Accept", "application/json")
+        when {
+            postBody != null -> builder.post(postBody)
+            putBody != null -> builder.put(putBody)
+            delete -> builder.delete()
+            else -> builder.get()
+        }
+        return builder.build()
+    }
+
+    private fun failure(response: Response): DataResult.Failure {
+        if (response.code == 401 || response.code == 403) {
+            sessionManager.expire()
+            return DataResult.Failure(FailureKind.UNAUTHORIZED)
+        }
+        val kind = when (response.code) {
+            404 -> FailureKind.NOT_FOUND
+            else -> FailureKind.SERVER
+        }
+        return DataResult.Failure(kind)
+    }
+
+    private fun unauthorized(): DataResult.Failure {
+        sessionManager.expire()
+        return DataResult.Failure(FailureKind.UNAUTHORIZED)
+    }
+
+    private fun unavailable(): DataResult.Failure =
+        DataResult.Failure(FailureKind.UNAVAILABLE)
+
+    private fun endpoint(path: String): String = "$root/api/v1/$path"
+
+    private fun pathSegment(value: String): String =
+        URLEncoder.encode(value, Charsets.UTF_8.name()).replace("+", "%20")
+
+    private fun inputPayload(input: HewanInput): JSONObject = JSONObject()
+        .put("nama", input.nama)
+        .put("jenis", input.jenis)
+        .put("harga", input.harga)
+        .put("status", input.status.wireValue)
+        .put(
+            "tanggal_lahir",
+            input.tanggalLahir?.let(TernakFormatters::toApiDate) ?: JSONObject.NULL,
+        )
+
+    private fun parseLogin(body: String, fallbackEmail: String): DataResult<LoginSession> {
+        val json = runCatching { JSONObject(body) }.getOrNull()
+            ?: return DataResult.Failure(FailureKind.SERVER)
+        val token = json.optString("token").trim()
+        if (token.isEmpty()) return DataResult.Failure(FailureKind.SERVER)
+        val user = json.optJSONObject("user")
+        val email = user?.optString("email")?.takeIf { it.isNotBlank() } ?: fallbackEmail.trim()
+        return DataResult.Success(LoginSession(token = token, email = email))
+    }
+
+    private fun parseList(body: String): List<Hewan>? {
+        val array = runCatching {
+            val trimmed = body.trim()
+            when {
+                trimmed.startsWith("[") -> JSONArray(trimmed)
+                else -> {
+                    val json = JSONObject(trimmed)
+                    json.optJSONArray("data")
+                        ?: json.optJSONArray("hewan")
+                        ?: json.optJSONArray("items")
+                        ?: json.optJSONObject("data")?.optJSONArray("hewan")
+                        ?: json.optJSONObject("data")?.optJSONArray("rows")
+                }
+            }
+        }.getOrNull() ?: return null
+        val result = ArrayList<Hewan>(array.length())
+        for (index in 0 until array.length()) {
+            val item = array.optJSONObject(index) ?: continue
+            parseHewan(item)?.let(result::add)
+        }
+        return result
+    }
+
+    private fun parseDetail(body: String): Hewan? {
+        val trimmed = body.trim()
+        if (trimmed.startsWith("[")) {
+            val array = runCatching { JSONArray(trimmed) }.getOrNull() ?: return null
+            return array.optJSONObject(0)?.let(::parseHewan)
+        }
+        val json = runCatching { JSONObject(trimmed) }.getOrNull() ?: return null
+        val data = json.optJSONObject("data")
+        val hewan = data?.optJSONObject("hewan")
+            ?: data
+            ?: json.optJSONObject("hewan")
+            ?: json
+        return parseHewan(hewan)
+    }
+
+    private fun parseHewan(json: JSONObject): Hewan? {
+        val id = json.opt("id")?.toString()?.takeIf { it.isNotBlank() && it != "null" }
+            ?: return null
+        val nama = json.optString("nama").trim().takeIf { it.isNotEmpty() } ?: return null
+        val jenis = json.optString("jenis").trim().takeIf { it.isNotEmpty() } ?: return null
+        val harga = parseHarga(json.opt("harga")) ?: return null
+        val status = StatusTernak.fromWire(json.optString("status"))
+        val tanggal = if (json.isNull("tanggal_lahir")) {
+            null
+        } else {
+            TernakFormatters.parseApiDate(json.optString("tanggal_lahir"))
+        }
+        return Hewan(
+            id = id,
+            nama = nama,
+            jenis = jenis,
+            harga = harga,
+            status = status,
+            tanggalLahir = tanggal,
+        )
+    }
+
+    private fun parseHarga(value: Any?): Long? {
+        val parsed = when (value) {
+            null, JSONObject.NULL -> return null
+            is Number -> value.toLong()
+            is String -> runCatching { BigDecimal(value.trim()).toLong() }.getOrNull()
+            else -> null
+        }
+        return parsed?.takeIf { it > 0L }
+    }
+
+    private companion object {
+        fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .writeTimeout(20, TimeUnit.SECONDS)
+            .build()
+    }
+}

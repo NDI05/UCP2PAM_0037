@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder lokal panel foto Masuk. Tidak memakai URL, CDN, atau foto berlisensi. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:width="360dp"
+    android:height="128dp"
+    android:viewportWidth="360"
+    android:viewportHeight="128"
+    tools:ignore="VectorRaster">
+    <path
+        android:fillColor="#FFEAF3E7"
+        android:pathData="M0,0h360v128h-360z" />
+    <path
+        android:fillColor="#FFF7FBF6"
+        android:pathData="M314,32a14,14 0,1 1,-28 0a14,14 0,1 1,28 0z" />
+    <path
+        android:fillColor="#FFC9E2CD"
+        android:pathData="M0,86C60,70 110,92 170,80C230,68 290,88 360,72L360,128L0,128Z" />
+    <path
+        android:fillColor="#FFA9CDB2"
+        android:pathData="M0,104C70,90 130,112 200,100C270,88 320,104 360,96L360,128L0,128Z" />
+    <path
+        android:fillColor="#FF214B39"
+        android:pathData="M122,74h50a16,16 0,0 1,16 16v14h-10v10h-7v-10h-48v10h-7v-10h-10v-14a16,16 0,0 1,16 -16z" />
+    <path
+        android:fillColor="#FF214B39"
+        android:pathData="M112,68h16v24h-16a7,7 0,0 1,-7 -7v-10a7,7 0,0 1,7 -7z" />
+    <path
+        android:fillColor="#FF214B39"
+        android:pathData="M112,68l-7,-6v9z" />
+    <path
+        android:fillColor="#FF214B39"
+        android:pathData="M128,68l6,-8l4,4l-4,6z" />
+    <path
+        android:fillColor="#FF214B39"
+        android:pathData="M188,78c10,-1 14,10 16,18l-3,1c-2,-7 -5,-13 -13,-12z" />
+    <path
+        android:fillColor="#FF214B39"
+        android:pathData="M112,82a3,3 0,1 0,0.1 0z" />
+    <path
+        android:fillColor="#FFA9CDB2"
+        android:pathData="M70,112h3v12h-3zM78,116h3v10h-3zM246,110h3v14h-3zM254,115h3v9h-3z" />
+</vector>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sumber tunggal palet TernakKu sesuai ternakku_design_system.md. -->
+    <color name="ternak_primary">#FF214B39</color>
+    <color name="ternak_on_primary">#FFFFFFFF</color>
+    <color name="ternak_primary_container">#FFDDEFE2</color>
+    <color name="ternak_on_primary_container">#FF182720</color>
+    <color name="ternak_secondary_container">#FFE9EEEA</color>
+    <color name="ternak_on_secondary_container">#FF182720</color>
+    <color name="ternak_background">#FFF4F7F3</color>
+    <color name="ternak_on_background">#FF182720</color>
+    <color name="ternak_surface">#FFFFFFFF</color>
+    <color name="ternak_on_surface">#FF182720</color>
+    <color name="ternak_surface_variant">#FFE9EEEA</color>
+    <color name="ternak_on_surface_variant">#FF486156</color>
+    <color name="ternak_outline">#FF486156</color>
+    <color name="ternak_outline_variant">#FFD6E1D8</color>
+    <color name="ternak_error">#FFA32620</color>
+    <color name="ternak_on_error">#FFFFFFFF</color>
+    <color name="ternak_error_container">#FFFFEDEA</color>
+    <color name="ternak_on_error_container">#FF690004</color>
+    <color name="ternak_inverse_surface">#FF182720</color>
+    <color name="ternak_inverse_on_surface">#FFF4F7F3</color>
+    <color name="ternak_scrim">#FF000000</color>
+</resources>
