@@ -4,7 +4,7 @@ const email = () => body('email')
   .isString().withMessage('Email harus berupa teks').bail()
   .trim()
   .isLength({ max: 255 }).withMessage('Email maksimal 255 karakter').bail()
-  .isEmail().withMessage('Format email salah').bail()
+  .isEmail({ ignore_max_length: true }).withMessage('Format email salah').bail()
   .toLowerCase();
 
 const password = () => body('password')

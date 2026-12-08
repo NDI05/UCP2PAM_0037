@@ -248,13 +248,18 @@ test('kontrak registrasi Mobile pada Express dan MySQL', async (t) => {
       'password',
     );
 
-    const email254 = `${'a'.repeat(64)}@${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(61)}`;
-    assert.equal(email254.length, 254);
-    const longEmail = await request('POST', '/api/v1/auth/register', {
-      body: payloadFor('email-254', { email: email254 }),
-    });
-    assert.equal(longEmail.status, 201);
-    assert.equal(longEmail.body.data.email, email254);
+    const longEmails = [
+      ['email-254', `${'a'.repeat(64)}@${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(61)}`],
+      ['email-255', `${'a'.repeat(242)}@example.test`],
+    ];
+    for (const [key, email] of longEmails) {
+      assert.equal(email.length, key === 'email-254' ? 254 : 255);
+      const longEmail = await request('POST', '/api/v1/auth/register', {
+        body: payloadFor(key, { email }),
+      });
+      assert.equal(longEmail.status, 201);
+      assert.equal(longEmail.body.data.email, email);
+    }
   });
 
   await t.test('login tetap menerima kata sandi non-kosong lalu menolak kredensial salah', async () => {
