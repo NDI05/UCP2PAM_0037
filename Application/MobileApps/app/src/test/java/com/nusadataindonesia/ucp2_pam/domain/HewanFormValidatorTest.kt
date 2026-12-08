@@ -110,4 +110,75 @@ class HewanFormValidatorTest {
             HewanFormValidator.toInput("", null, "", "", StatusTernak.TERSEDIA, null),
         )
     }
+
+    @Test
+    fun `empty birth date is allowed`() {
+        val result = validateDate(null)
+
+        assertTrue(result.isValid)
+        assertNull(result.dateError)
+    }
+
+    @Test
+    fun `yesterday birth date is allowed`() {
+        val result = validateDate(today.minusDays(1))
+
+        assertTrue(result.isValid)
+        assertNull(result.dateError)
+    }
+
+    @Test
+    fun `today birth date is allowed`() {
+        val result = validateDate(today)
+
+        assertTrue(result.isValid)
+        assertNull(result.dateError)
+    }
+
+    @Test
+    fun `tomorrow birth date is rejected`() {
+        val result = validateDate(today.plusDays(1))
+
+        assertFalse(result.isValid)
+        assertEquals(FormFieldError.DATE_IN_FUTURE, result.dateError)
+    }
+
+    @Test
+    fun `to input keeps allowed date and refuses tomorrow`() {
+        val allowed = HewanFormValidator.toInput(
+            nama = "Sapi",
+            jenisPilihan = JenisPilihan.SAPI,
+            jenisLainnya = "",
+            hargaRaw = "1000",
+            status = StatusTernak.TERSEDIA,
+            tanggalLahir = today,
+            today = today,
+        )
+        assertEquals(today, requireNotNull(allowed).tanggalLahir)
+
+        assertNull(
+            HewanFormValidator.toInput(
+                nama = "Sapi",
+                jenisPilihan = JenisPilihan.SAPI,
+                jenisLainnya = "",
+                hargaRaw = "1000",
+                status = StatusTernak.TERSEDIA,
+                tanggalLahir = today.plusDays(1),
+                today = today,
+            ),
+        )
+    }
+
+    private fun validateDate(date: LocalDate?): FormValidation = HewanFormValidator.validate(
+        nama = "Sapi",
+        jenisPilihan = JenisPilihan.SAPI,
+        jenisLainnya = "",
+        hargaRaw = "1000",
+        tanggalLahir = date,
+        today = today,
+    )
+
+    private companion object {
+        val today: LocalDate = LocalDate.of(2026, 12, 8)
+    }
 }

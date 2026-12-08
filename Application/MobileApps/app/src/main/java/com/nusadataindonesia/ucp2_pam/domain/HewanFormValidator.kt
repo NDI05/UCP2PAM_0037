@@ -28,16 +28,23 @@ enum class FormFieldError {
     PRICE_INVALID,
     PRICE_NOT_POSITIVE,
     PRICE_TOO_LARGE,
+    DATE_IN_FUTURE,
+    DATE_SERVER_REJECTED,
 }
 
 data class FormValidation(
     val nameError: FormFieldError? = null,
     val typeError: FormFieldError? = null,
     val priceError: FormFieldError? = null,
+    val dateError: FormFieldError? = null,
     val price: Long? = null,
 ) {
     val isValid: Boolean
-        get() = nameError == null && typeError == null && priceError == null && price != null
+        get() = nameError == null &&
+            typeError == null &&
+            priceError == null &&
+            dateError == null &&
+            price != null
 }
 
 object HewanFormValidator {
@@ -49,6 +56,8 @@ object HewanFormValidator {
         jenisPilihan: JenisPilihan?,
         jenisLainnya: String,
         hargaRaw: String,
+        tanggalLahir: LocalDate? = null,
+        today: LocalDate = TernakDates.today(),
     ): FormValidation {
         val nameError = textError(nama, FormFieldError.NAME_REQUIRED, FormFieldError.NAME_TOO_LONG)
         val typeError = when (jenisPilihan) {
@@ -68,10 +77,16 @@ object HewanFormValidator {
             PriceResult.TooLarge -> FormFieldError.PRICE_TOO_LARGE
             is PriceResult.Valid -> null
         }
+        val dateError = when {
+            tanggalLahir == null -> null
+            TernakDates.isAfterToday(tanggalLahir, today) -> FormFieldError.DATE_IN_FUTURE
+            else -> null
+        }
         return FormValidation(
             nameError = nameError,
             typeError = typeError,
             priceError = priceError,
+            dateError = dateError,
             price = (priceResult as? PriceResult.Valid)?.value,
         )
     }
@@ -99,8 +114,16 @@ object HewanFormValidator {
         hargaRaw: String,
         status: StatusTernak,
         tanggalLahir: LocalDate?,
+        today: LocalDate = TernakDates.today(),
     ): HewanInput? {
-        val validation = validate(nama, jenisPilihan, jenisLainnya, hargaRaw)
+        val validation = validate(
+            nama = nama,
+            jenisPilihan = jenisPilihan,
+            jenisLainnya = jenisLainnya,
+            hargaRaw = hargaRaw,
+            tanggalLahir = tanggalLahir,
+            today = today,
+        )
         if (!validation.isValid || jenisPilihan == null || validation.price == null) return null
         return HewanInput(
             nama = nama.trim(),
