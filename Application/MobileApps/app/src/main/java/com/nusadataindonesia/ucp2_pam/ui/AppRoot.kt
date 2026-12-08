@@ -33,6 +33,7 @@ import com.nusadataindonesia.ucp2_pam.R
 import com.nusadataindonesia.ucp2_pam.TernakKuApp
 import com.nusadataindonesia.ucp2_pam.data.SessionEndReason
 import com.nusadataindonesia.ucp2_pam.data.SessionState
+import com.nusadataindonesia.ucp2_pam.data.sessionKey
 import com.nusadataindonesia.ucp2_pam.ui.navigation.TernakKuNavHost
 import com.nusadataindonesia.ucp2_pam.ui.theme.AppRadius
 import com.nusadataindonesia.ucp2_pam.ui.theme.AppSizes
@@ -59,13 +60,14 @@ fun AppRoot() {
     val authenticated = session is SessionState.Authenticated
     val sessionEndReason = (session as? SessionState.Unauthenticated)?.reason
         ?: SessionEndReason.NONE
+    val sessionKey = session.sessionKey()
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        key(authenticated) {
+        key(sessionKey) {
             TernakKuNavHost(
                 authenticated = authenticated,
                 sessionEndReason = sessionEndReason,

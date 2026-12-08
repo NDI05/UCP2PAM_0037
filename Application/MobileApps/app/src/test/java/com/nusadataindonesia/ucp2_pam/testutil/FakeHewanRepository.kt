@@ -24,6 +24,23 @@ class FakeHewanRepository : HewanRepository {
     var lastRegister: Triple<String, String, String>? = null
         private set
 
+    var daftarResult: DataResult<List<Hewan>> = DataResult.Failure(FailureKind.SERVER)
+    var detailResult: DataResult<Hewan> = DataResult.Failure(FailureKind.SERVER)
+    var tambahResult: DataResult<Unit> = DataResult.Failure(FailureKind.SERVER)
+    var ubahResult: DataResult<Unit> = DataResult.Failure(FailureKind.SERVER)
+    var hapusResult: DataResult<Unit> = DataResult.Failure(FailureKind.SERVER)
+
+    var daftarCalls: Int = 0
+        private set
+    var detailCalls: Int = 0
+        private set
+    var lastTambahInput: HewanInput? = null
+        private set
+    var lastUbah: Pair<String, HewanInput>? = null
+        private set
+    var lastHapusId: String? = null
+        private set
+
     override suspend fun login(email: String, password: String): DataResult<LoginSession> =
         DataResult.Failure(FailureKind.INVALID_CREDENTIALS)
 
@@ -38,18 +55,28 @@ class FakeHewanRepository : HewanRepository {
         return registerResult
     }
 
-    override suspend fun getDaftar(): DataResult<List<Hewan>> =
-        DataResult.Failure(FailureKind.SERVER)
+    override suspend fun getDaftar(): DataResult<List<Hewan>> {
+        daftarCalls += 1
+        return daftarResult
+    }
 
-    override suspend fun getDetail(id: String): DataResult<Hewan> =
-        DataResult.Failure(FailureKind.SERVER)
+    override suspend fun getDetail(id: String): DataResult<Hewan> {
+        detailCalls += 1
+        return detailResult
+    }
 
-    override suspend fun tambah(input: HewanInput): DataResult<Unit> =
-        DataResult.Failure(FailureKind.SERVER)
+    override suspend fun tambah(input: HewanInput): DataResult<Unit> {
+        lastTambahInput = input
+        return tambahResult
+    }
 
-    override suspend fun ubah(id: String, input: HewanInput): DataResult<Unit> =
-        DataResult.Failure(FailureKind.SERVER)
+    override suspend fun ubah(id: String, input: HewanInput): DataResult<Unit> {
+        lastUbah = id to input
+        return ubahResult
+    }
 
-    override suspend fun hapus(id: String): DataResult<Unit> =
-        DataResult.Failure(FailureKind.SERVER)
+    override suspend fun hapus(id: String): DataResult<Unit> {
+        lastHapusId = id
+        return hapusResult
+    }
 }

@@ -9,11 +9,14 @@ import com.nusadataindonesia.ucp2_pam.data.HewanRepository
 import com.nusadataindonesia.ucp2_pam.data.SessionManager
 import com.nusadataindonesia.ucp2_pam.data.model.DataResult
 import com.nusadataindonesia.ucp2_pam.data.model.FailureKind
+import com.nusadataindonesia.ucp2_pam.data.sessionKey
 import com.nusadataindonesia.ucp2_pam.domain.SearchFilter
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 data class CatalogUiState(
@@ -40,6 +43,31 @@ class CatalogViewModel(
     val state: StateFlow<CatalogUiState> = _state.asStateFlow()
 
     private var loadJob: Job? = null
+
+    init {
+        observeSession()
+    }
+
+    private fun observeSession() {
+        var currentKey = sessionManager.state.value.sessionKey()
+        viewModelScope.launch {
+            sessionManager.state
+                .map { it.sessionKey() }
+                .distinctUntilChanged()
+                .collect { key ->
+                    if (key == currentKey) return@collect
+                    currentKey = key
+                    resetForSession()
+                }
+        }
+    }
+
+    private fun resetForSession() {
+        loadJob?.cancel()
+        val authenticated = sessionManager.token != null
+        _state.value = CatalogUiState(isLoading = authenticated)
+        if (authenticated) load(showLoading = true)
+    }
 
     fun onScreenShown() {
         when {

@@ -12,12 +12,15 @@ import com.nusadataindonesia.ucp2_pam.data.SessionManager
 import com.nusadataindonesia.ucp2_pam.data.model.DataResult
 import com.nusadataindonesia.ucp2_pam.data.model.FailureKind
 import com.nusadataindonesia.ucp2_pam.data.model.Hewan
+import com.nusadataindonesia.ucp2_pam.data.sessionKey
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
@@ -39,6 +42,7 @@ sealed interface DetailEvent {
 class DetailViewModel(
     private val repository: HewanRepository,
     private val snackbarController: SnackbarController,
+    private val sessionManager: SessionManager,
     private val hewanId: String,
 ) : ViewModel() {
 
@@ -50,6 +54,32 @@ class DetailViewModel(
 
     private var loadJob: Job? = null
     private var deleteJob: Job? = null
+
+    init {
+        observeSession()
+    }
+
+    private fun observeSession() {
+        var currentKey = sessionManager.state.value.sessionKey()
+        viewModelScope.launch {
+            sessionManager.state
+                .map { it.sessionKey() }
+                .distinctUntilChanged()
+                .collect { key ->
+                    if (key == currentKey) return@collect
+                    currentKey = key
+                    resetForSession()
+                }
+        }
+    }
+
+    private fun resetForSession() {
+        loadJob?.cancel()
+        deleteJob?.cancel()
+        val authenticated = sessionManager.token != null
+        _state.value = DetailUiState(isLoading = authenticated)
+        if (authenticated) load(showLoading = true)
+    }
 
     fun onScreenShown() {
         when {
@@ -156,6 +186,7 @@ class DetailViewModel(
                 DetailViewModel(
                     repository = container.repository,
                     snackbarController = container.snackbarController,
+                    sessionManager = container.sessionManager,
                     hewanId = hewanId,
                 )
             }
