@@ -9,7 +9,7 @@ const Hewan = sequelize.define('Hewan', {
   },
   account_id: {
     type: DataTypes.UUID,
-    allowNull: true
+    allowNull: false
   },
   nama: {
     type: DataTypes.STRING,

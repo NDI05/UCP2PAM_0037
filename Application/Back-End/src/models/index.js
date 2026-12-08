@@ -3,13 +3,13 @@ const Account = require('./Account.model');
 const Hewan = require('./Hewan.model');
 
 Account.hasMany(Hewan, {
-  foreignKey: { name: 'account_id', allowNull: true },
-  onDelete: 'SET NULL',
+  foreignKey: { name: 'account_id', allowNull: false },
+  onDelete: 'RESTRICT',
   onUpdate: 'CASCADE'
 });
 Hewan.belongsTo(Account, {
-  foreignKey: { name: 'account_id', allowNull: true },
-  onDelete: 'SET NULL',
+  foreignKey: { name: 'account_id', allowNull: false },
+  onDelete: 'RESTRICT',
   onUpdate: 'CASCADE'
 });
 
