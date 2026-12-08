@@ -20,7 +20,50 @@
     <string name="login_error_credentials">Email atau kata sandi salah.</string>
     <string name="login_error_connection">Tidak dapat terhubung ke server. Periksa koneksi internet Anda.</string>
     <string name="login_error_unavailable">Layanan belum tersedia. Hubungi administrator atau gunakan build demo.</string>
+    <string name="login_register_hint">Belum punya akun?</string>
+    <string name="login_register">Daftar</string>
+    <string name="login_registration_success">Akun %1$s berhasil dibuat. Masuk dengan kata sandi Anda.</string>
     <string name="session_expired_banner">Sesi berakhir. Masuk kembali untuk melanjutkan.</string>
+
+    <!-- Daftar -->
+    <string name="register_title">Daftar akun</string>
+    <string name="register_subtitle">Lengkapi data untuk membuat akun TernakKu.</string>
+    <string name="register_username_label">Nama pengguna</string>
+    <string name="register_username_placeholder">petugas ternak</string>
+    <string name="register_email_label">Email</string>
+    <string name="register_email_placeholder">petugas@ternakku.id</string>
+    <string name="register_password_label">Kata sandi</string>
+    <string name="register_password_placeholder">Masukkan kata sandi</string>
+    <string name="register_confirmation_label">Konfirmasi kata sandi</string>
+    <string name="register_confirmation_placeholder">Ulangi kata sandi</string>
+    <string name="register_submit">Daftar</string>
+    <string name="register_processing">Mendaftarkan…</string>
+    <string name="register_back_description">Kembali ke layar Masuk</string>
+    <string name="register_show_password">Tampilkan kata sandi</string>
+    <string name="register_hide_password">Sembunyikan kata sandi</string>
+    <string name="register_show_confirmation">Tampilkan konfirmasi kata sandi</string>
+    <string name="register_hide_confirmation">Sembunyikan konfirmasi kata sandi</string>
+    <string name="register_error_username_empty">Nama pengguna wajib diisi.</string>
+    <string name="register_error_username_too_short">Nama pengguna minimal 3 karakter.</string>
+    <string name="register_error_username_too_long">Nama pengguna maksimal 255 karakter.</string>
+    <string name="register_error_username_whitespace">Nama pengguna tidak boleh mengandung spasi.</string>
+    <string name="register_error_username_server">Nama pengguna ditolak oleh server.</string>
+    <string name="register_error_email_empty">Email wajib diisi.</string>
+    <string name="register_error_email_too_long">Email maksimal 255 karakter.</string>
+    <string name="register_error_email_invalid">Masukkan alamat email yang valid.</string>
+    <string name="register_error_email_server">Email ditolak oleh server.</string>
+    <string name="register_error_password_empty">Kata sandi wajib diisi.</string>
+    <string name="register_error_password_too_short">Kata sandi minimal 8 byte UTF-8.</string>
+    <string name="register_error_password_too_long">Kata sandi maksimal 72 byte UTF-8.</string>
+    <string name="register_error_password_server">Kata sandi ditolak oleh server.</string>
+    <string name="register_error_confirmation_empty">Konfirmasi kata sandi wajib diisi.</string>
+    <string name="register_error_confirmation_mismatch">Konfirmasi kata sandi tidak sama.</string>
+    <string name="register_error_confirmation_server">Konfirmasi kata sandi ditolak oleh server.</string>
+    <string name="register_error_validation">Data yang dikirim tidak valid. Periksa kembali isian Anda.</string>
+    <string name="register_error_duplicate">Email atau nama pengguna sudah digunakan.</string>
+    <string name="register_error_connection">Tidak dapat terhubung ke server. Periksa koneksi internet Anda.</string>
+    <string name="register_error_unavailable">Layanan belum tersedia. Hubungi administrator atau gunakan build demo.</string>
+    <string name="register_error_server">Terjadi kesalahan pada server. Coba lagi nanti.</string>
 
     <!-- Katalog -->
     <string name="catalog_title">Katalog ternak</string>

@@ -134,6 +134,10 @@ fun PasswordField(
     modifier: Modifier = Modifier,
     errorText: String? = null,
     enabled: Boolean = true,
+    keyboardOptions: KeyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    showContentDescription: String = stringResource(R.string.login_show_password),
+    hideContentDescription: String = stringResource(R.string.login_hide_password),
 ) {
     AppTextField(
         value = value,
@@ -143,7 +147,8 @@ fun PasswordField(
         modifier = modifier,
         errorText = errorText,
         enabled = enabled,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
         visualTransformation = if (visible) {
             VisualTransformation.None
         } else {
@@ -158,9 +163,11 @@ fun PasswordField(
                     painter = painterResource(
                         if (visible) R.drawable.ic_visibility_off else R.drawable.ic_visibility,
                     ),
-                    contentDescription = stringResource(
-                        if (visible) R.string.login_hide_password else R.string.login_show_password,
-                    ),
+                    contentDescription = if (visible) {
+                        hideContentDescription
+                    } else {
+                        showContentDescription
+                    },
                     modifier = Modifier.size(AppSizes.icon),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
