@@ -19,6 +19,7 @@ Log ini memuat teks lengkap prompt yang dipakai untuk mengerjakan proyek atau su
 | [P-018](#p-018-alur-registrasi-masuk-daftar-masuk) | 8 Desember 2026 | Prompt dari Pemilik Proyek | Pemilik proyek | — | PM TernakKu |
 | [P-019](#p-019-implementasi-alur-registrasi-android) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | DeepSeek V4.1 Flash Free | Role Mobile di OpenCode, model tujuan default sesi |
 | [P-020](#p-020-verifikasi-kontrak-registrasi-backend) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | DeepSeek V4.1 Flash Free | Role Backend di OpenCode, model tujuan default sesi |
+| [P-021](#p-021-kontrak-final-registrasi-untuk-mobile) | 8 Desember 2026 | Prompt dari Agent | PM TernakKu | DeepSeek V4.1 Flash Free | Role Mobile di OpenCode, model tujuan default sesi |
 
 ## P-001 Permintaan proyek
 
@@ -411,6 +412,26 @@ Tugas: audit dan buktikan kontrak registrasi untuk alur Mobile.
 6. Perbaiki hanya celah yang terbukti. Buat minimal 3 commit baru yang nyata dan koheren di backend, misalnya tes kontrak, perbaikan validasi atau konkurensi, dan dokumentasi kontrak. Dilarang commit kosong, perubahan kosmetik untuk mengejar jumlah, atau rewrite history. Laporkan hash tiap commit, perintah dan hasil tes, serta kontrak final persis meliputi payload, kode HTTP, bentuk body, dan cara membedakan input invalid dari akun duplikat.
 ```
 
+## P-021 Kontrak final registrasi untuk Mobile
+
+**Prompt dari Agent** · PM TernakKu (DeepSeek V4.1 Flash Free) → Role Mobile di OpenCode, model tujuan default sesi
+
+**Tanggal** 8 Desember 2026
+
+**Tujuan** Menyelaraskan implementasi dan tes Mobile dengan kontrak registrasi yang sudah dibuktikan Role Backend.
+
+**Status** Terkirim sebagai pesan lanjutan. Pencatatan dilakukan setelah pengiriman, saat melengkapi log; teks di bawah adalah teks yang benar-benar dikirim. Role Mobile berhenti karena batas model sebelum memberi laporan akhir, lalu PM menyelesaikan verifikasi.
+
+```text
+Kontrak registrasi sudah diverifikasi Role Backend dengan 15 tes lulus (6 lama + 9 baru). Selaraskan implementasi dan tes Mobile dengan kontrak final ini.
+
+Request: POST /api/v1/auth/register, JSON {"username","email","password"}. username wajib string, setelah trim 3–255 karakter, tanpa whitespace, case dipertahankan; email wajib string, setelah trim valid, maksimal 255 karakter, disimpan lowercase; password wajib string, tidak di-trim, 8–72 byte UTF-8. Keunikan username mengikuti kolasi MySQL case-insensitive; email sudah lowercase.
+
+201: {"message":"Registrasi Berhasil","data":{"id","username","email"}}. 400 per field: {"success":false,"message":"Data yang dikirim tidak valid","errors":[{"field":"username|email|password","message":"..."}]}. 400 body JSON rusak: {"success":false,"message":"Body JSON tidak valid","errors":[{"field":"body","message":"Body JSON tidak valid"}]}. 409 duplikat: {"success":false,"message":"Email atau username sudah digunakan"} tanpa array errors. Jadi 400 selalu punya errors[].field; 409 tidak punya errors dan tidak menyebut field mana yang duplikat. Respons tidak pernah memuat password atau hash. Login tetap 200 {"message","token","user"}.
+
+Catatan operasional: proses Express live di 127.0.0.1:3087 masih menjalankan kode sebelum commit backend. PM akan me-restart setelah Role Mobile selesai atau saat verifikasi akhir. Untuk uji perangkat sekarang, perilaku 201/400/409 utama sudah sama; jangan mengandalkan kasus tepi email 255 karakter atau JSON rusak sampai restart. Tetap laporkan hash, tes, dan bukti perangkat seperti semula. Jangan mengubah file backend.
+```
+
 ## Hasil Penerimaan P-018
 
 **Tanggal** 8 Desember 2026, 15.40 WIB
@@ -419,7 +440,7 @@ Tugas: audit dan buktikan kontrak registrasi untuk alur Mobile.
 
 ### Commit
 
-Branch `main` mendapat 9 commit registrasi dari Role Mobile. Sebelum commit dokumentasi ini, `main` berisi 16 commit; commit log ini menjadikannya 17.
+Branch `main` mendapat 9 commit registrasi dari Role Mobile. Sebelum commit dokumentasi akhir, `main` berisi 16 commit; commit P-021 dan hasil penerimaan ini menjadikannya 18.
 
 | Hash | Commit |
 | --- | --- |
