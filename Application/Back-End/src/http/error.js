@@ -11,7 +11,11 @@ function sendError(error, req, res, next) {
     return res.status(error.status).json({ success: false, message: error.message });
   }
   if (error.type === 'entity.parse.failed') {
-    return res.status(400).json({ success: false, message: 'Body JSON tidak valid' });
+    return res.status(400).json({
+      success: false,
+      message: 'Body JSON tidak valid',
+      errors: [{ field: 'body', message: 'Body JSON tidak valid' }],
+    });
   }
   if (error.type === 'entity.too.large') {
     return res.status(413).json({ success: false, message: 'Body terlalu besar' });

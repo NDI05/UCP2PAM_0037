@@ -194,6 +194,26 @@ test('kontrak registrasi Mobile pada Express dan MySQL', async (t) => {
     }
   });
 
+  await t.test('body JSON rusak ditolak 400 dengan field body', async () => {
+    const secret = 'rahasia-yang-tidak-boleh-bocor';
+    const malformed = `{"username":"rusak","email":"rusak@example.test","password":"${secret}",`;
+    const result = await request('POST', '/api/v1/auth/register', { rawBody: malformed });
+    assertValidationError(result, 'body');
+    assert.equal(result.body.message, 'Body JSON tidak valid');
+    assertNoCredentials(result, [secret]);
+
+    for (const rawBody of ['null', '"teks"', '123', 'true']) {
+      const primitive = await request('POST', '/api/v1/auth/register', { rawBody });
+      assertValidationError(primitive, 'body');
+      assert.equal(primitive.body.message, 'Body JSON tidak valid');
+    }
+
+    const arrayBody = await request('POST', '/api/v1/auth/register', { body: [] });
+    assertValidationError(arrayBody, 'username');
+    assertValidationError(arrayBody, 'email');
+    assertValidationError(arrayBody, 'password');
+  });
+
   await t.test('batas password dihitung dalam byte UTF-8 dan email dibatasi 255 karakter', async () => {
     const sixBytes = payloadFor('byte-enam', { password: '密碼' });
     assertValidationError(
