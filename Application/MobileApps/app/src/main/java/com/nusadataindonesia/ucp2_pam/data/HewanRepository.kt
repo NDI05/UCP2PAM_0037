@@ -4,9 +4,16 @@ import com.nusadataindonesia.ucp2_pam.data.model.DataResult
 import com.nusadataindonesia.ucp2_pam.data.model.Hewan
 import com.nusadataindonesia.ucp2_pam.data.model.HewanInput
 import com.nusadataindonesia.ucp2_pam.data.model.LoginSession
+import com.nusadataindonesia.ucp2_pam.data.model.RegisteredAccount
 
 interface HewanRepository {
     suspend fun login(email: String, password: String): DataResult<LoginSession>
+
+    suspend fun register(
+        username: String,
+        email: String,
+        password: String,
+    ): DataResult<RegisteredAccount>
 
     suspend fun getDaftar(): DataResult<List<Hewan>>
 

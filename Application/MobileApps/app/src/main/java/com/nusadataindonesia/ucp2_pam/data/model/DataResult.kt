@@ -2,7 +2,10 @@ package com.nusadataindonesia.ucp2_pam.data.model
 
 sealed interface DataResult<out T> {
     data class Success<T>(val data: T) : DataResult<T>
-    data class Failure(val kind: FailureKind) : DataResult<Nothing>
+    data class Failure(
+        val kind: FailureKind,
+        val fieldErrors: Map<RegisterField, String> = emptyMap(),
+    ) : DataResult<Nothing>
 }
 
 enum class FailureKind {
@@ -12,4 +15,6 @@ enum class FailureKind {
     NOT_FOUND,
     UNAVAILABLE,
     SERVER,
+    VALIDATION,
+    DUPLICATE,
 }

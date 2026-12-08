@@ -6,6 +6,7 @@ import java.time.LocalDate
 
 /** Fixture eksklusif build debug. Tidak dipakai pada build release. */
 object DemoFixtures {
+    const val USERNAME = "petugas"
     const val EMAIL = "petugas@ternakku.id"
     const val PASSWORD = "ternakku2026"
 

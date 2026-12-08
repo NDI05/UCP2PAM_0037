@@ -5,6 +5,8 @@ import com.nusadataindonesia.ucp2_pam.data.model.FailureKind
 import com.nusadataindonesia.ucp2_pam.data.model.Hewan
 import com.nusadataindonesia.ucp2_pam.data.model.HewanInput
 import com.nusadataindonesia.ucp2_pam.data.model.LoginSession
+import com.nusadataindonesia.ucp2_pam.data.model.RegisteredAccount
+import com.nusadataindonesia.ucp2_pam.domain.RegisterValidator
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -14,17 +16,68 @@ import kotlinx.coroutines.flow.update
  * setiap proses aplikasi dimulai ulang.
  */
 class DemoHewanRepository : HewanRepository {
+    private data class DemoAccount(
+        val id: String,
+        val username: String,
+        val email: String,
+        val password: String,
+    )
+
     private val data = MutableStateFlow(DemoFixtures.hewan())
+    private val accounts = mutableListOf(
+        DemoAccount(
+            id = "1",
+            username = DemoFixtures.USERNAME,
+            email = DemoFixtures.EMAIL,
+            password = DemoFixtures.PASSWORD,
+        ),
+    )
+    private var nextAccountId = 2L
 
     override suspend fun login(email: String, password: String): DataResult<LoginSession> {
         delay(450)
-        return if (
-            email.trim().equals(DemoFixtures.EMAIL, ignoreCase = true) &&
-            password == DemoFixtures.PASSWORD
-        ) {
-            DataResult.Success(LoginSession(token = "demo-session", email = email.trim()))
+        val normalizedEmail = RegisterValidator.normalizeEmail(email)
+        val account = synchronized(accounts) {
+            accounts.firstOrNull { it.email.equals(normalizedEmail, ignoreCase = true) }
+        }
+        return if (account != null && password == account.password) {
+            DataResult.Success(LoginSession(token = "demo-session", email = account.email))
         } else {
             DataResult.Failure(FailureKind.INVALID_CREDENTIALS)
+        }
+    }
+
+    override suspend fun register(
+        username: String,
+        email: String,
+        password: String,
+    ): DataResult<RegisteredAccount> {
+        delay(450)
+        val normalizedUsername = RegisterValidator.normalizeUsername(username)
+        val normalizedEmail = RegisterValidator.normalizeEmail(email)
+        return synchronized(accounts) {
+            val duplicate = accounts.any {
+                it.email.equals(normalizedEmail, ignoreCase = true) ||
+                    it.username.equals(normalizedUsername, ignoreCase = true)
+            }
+            if (duplicate) {
+                DataResult.Failure(FailureKind.DUPLICATE)
+            } else {
+                val account = DemoAccount(
+                    id = (nextAccountId++).toString(),
+                    username = normalizedUsername,
+                    email = normalizedEmail,
+                    password = password,
+                )
+                accounts += account
+                DataResult.Success(
+                    RegisteredAccount(
+                        id = account.id,
+                        username = account.username,
+                        email = account.email,
+                    ),
+                )
+            }
         }
     }
 

@@ -5,11 +5,15 @@ import com.nusadataindonesia.ucp2_pam.data.model.FailureKind
 import com.nusadataindonesia.ucp2_pam.data.model.Hewan
 import com.nusadataindonesia.ucp2_pam.data.model.HewanInput
 import com.nusadataindonesia.ucp2_pam.data.model.LoginSession
+import com.nusadataindonesia.ucp2_pam.data.model.RegisterField
+import com.nusadataindonesia.ucp2_pam.data.model.RegisteredAccount
 import com.nusadataindonesia.ucp2_pam.data.model.StatusTernak
+import com.nusadataindonesia.ucp2_pam.domain.RegisterValidator
 import com.nusadataindonesia.ucp2_pam.domain.TernakFormatters
 import java.io.IOException
 import java.math.BigDecimal
 import java.net.URLEncoder
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -64,6 +68,45 @@ class ApiHewanRepository(
                 DataResult.Failure(FailureKind.SERVER)
             }
         }
+
+    override suspend fun register(
+        username: String,
+        email: String,
+        password: String,
+    ): DataResult<RegisteredAccount> = withContext(Dispatchers.IO) {
+        val url = endpoint("auth/register") ?: return@withContext unavailable()
+        val normalizedUsername = RegisterValidator.normalizeUsername(username)
+        val normalizedEmail = RegisterValidator.normalizeEmail(email)
+        val payload = JSONObject()
+            .put("username", normalizedUsername)
+            .put("email", normalizedEmail)
+            .put("password", password)
+        val request = Request.Builder()
+            .url(url)
+            .header("Accept", "application/json")
+            .post(payload.toString().toRequestBody(jsonMediaType))
+            .build()
+        try {
+            client.newCall(request).execute().use { response ->
+                val body = response.body?.string().orEmpty()
+                when {
+                    response.isSuccessful ->
+                        parseRegistered(body, normalizedUsername, normalizedEmail)
+                    response.code == 400 -> DataResult.Failure(
+                        kind = FailureKind.VALIDATION,
+                        fieldErrors = parseFieldErrors(body),
+                    )
+                    response.code == 409 -> DataResult.Failure(FailureKind.DUPLICATE)
+                    else -> DataResult.Failure(FailureKind.SERVER)
+                }
+            }
+        } catch (exception: IOException) {
+            DataResult.Failure(FailureKind.NETWORK)
+        } catch (exception: Exception) {
+            if (exception is kotlinx.coroutines.CancellationException) throw exception
+            DataResult.Failure(FailureKind.SERVER)
+        }
+    }
 
     override suspend fun getDaftar(): DataResult<List<Hewan>> = withContext(Dispatchers.IO) {
         val url = endpoint("hewan") ?: return@withContext unavailable()
@@ -197,6 +240,52 @@ class ApiHewanRepository(
             "tanggal_lahir",
             input.tanggalLahir?.let(TernakFormatters::toApiDate) ?: JSONObject.NULL,
         )
+
+    private fun parseRegistered(
+        body: String,
+        fallbackUsername: String,
+        fallbackEmail: String,
+    ): DataResult<RegisteredAccount> {
+        val json = runCatching { JSONObject(body) }.getOrNull()
+        val data = json?.optJSONObject("data") ?: json
+        val id = data?.opt("id")
+            ?.toString()
+            ?.takeIf { it.isNotBlank() && it != "null" }
+            .orEmpty()
+        val username = data?.optString("username")
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+            ?: fallbackUsername
+        val email = data?.optString("email")
+            ?.trim()
+            ?.lowercase(Locale.ROOT)
+            ?.takeIf { it.isNotEmpty() }
+            ?: fallbackEmail
+        return DataResult.Success(
+            RegisteredAccount(id = id, username = username, email = email),
+        )
+    }
+
+    private fun parseFieldErrors(body: String): Map<RegisterField, String> {
+        val json = runCatching { JSONObject(body) }.getOrNull() ?: return emptyMap()
+        val errors = json.optJSONArray("errors") ?: return emptyMap()
+        val result = LinkedHashMap<RegisterField, String>()
+        for (index in 0 until errors.length()) {
+            val item = errors.optJSONObject(index) ?: continue
+            val field = registerField(item.optString("field")) ?: continue
+            result[field] = item.optString("message").trim()
+        }
+        return result
+    }
+
+    private fun registerField(raw: String): RegisterField? = when (raw.trim().lowercase(Locale.ROOT)) {
+        "username" -> RegisterField.USERNAME
+        "email" -> RegisterField.EMAIL
+        "password" -> RegisterField.PASSWORD
+        "confirmation", "confirmpassword", "password_confirmation", "passwordconfirmation" ->
+            RegisterField.CONFIRMATION
+        else -> null
+    }
 
     private fun parseLogin(body: String, fallbackEmail: String): DataResult<LoginSession> {
         val json = runCatching { JSONObject(body) }.getOrNull()
