@@ -7,6 +7,10 @@ const Hewan = sequelize.define('Hewan', {
     autoIncrement: true,
     primaryKey: true
   },
+  account_id: {
+    type: DataTypes.UUID,
+    allowNull: true
+  },
   nama: {
     type: DataTypes.STRING,
     allowNull: false
@@ -28,5 +32,11 @@ const Hewan = sequelize.define('Hewan', {
     defaultValue: 'tersedia'
   }
 });
+
+Hewan.prototype.toJSON = function toJSON() {
+  const values = { ...this.get() };
+  delete values.account_id;
+  return values;
+};
 
 module.exports = Hewan;
