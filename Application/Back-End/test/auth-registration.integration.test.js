@@ -194,6 +194,58 @@ test('kontrak registrasi Mobile pada Express dan MySQL', async (t) => {
     }
   });
 
+  await t.test('batas password dihitung dalam byte UTF-8 dan email dibatasi 255 karakter', async () => {
+    const sixBytes = payloadFor('byte-enam', { password: '密碼' });
+    assertValidationError(
+      await request('POST', '/api/v1/auth/register', { body: sixBytes }),
+      'password',
+    );
+
+    const accepted = [
+      ['byte-sembilan', '密碼強', 9],
+      ['byte-delapan', 'é'.repeat(4), 8],
+      ['byte-tujuhpuluh-dua', '😀'.repeat(18), 72],
+    ];
+    for (const [key, password, bytes] of accepted) {
+      assert.equal(Buffer.byteLength(password, 'utf8'), bytes);
+      const result = await request('POST', '/api/v1/auth/register', {
+        body: payloadFor(key, { password }),
+      });
+      assert.equal(result.status, 201);
+      const stored = await db.Account.findByPk(result.body.data.id);
+      assert.equal(await bcrypt.compare(password, stored.password), true);
+      assertNoCredentials(result, [password]);
+    }
+
+    const seventySixBytes = payloadFor('byte-tujuhpuluh-enam', { password: '😀'.repeat(19) });
+    assertValidationError(
+      await request('POST', '/api/v1/auth/register', { body: seventySixBytes }),
+      'password',
+    );
+    const seventyThreeBytes = payloadFor('byte-tujuhpuluh-tiga', { password: 'a'.repeat(73) });
+    assertValidationError(
+      await request('POST', '/api/v1/auth/register', { body: seventyThreeBytes }),
+      'password',
+    );
+
+    const email254 = `${'a'.repeat(64)}@${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(61)}`;
+    assert.equal(email254.length, 254);
+    const longEmail = await request('POST', '/api/v1/auth/register', {
+      body: payloadFor('email-254', { email: email254 }),
+    });
+    assert.equal(longEmail.status, 201);
+    assert.equal(longEmail.body.data.email, email254);
+  });
+
+  await t.test('login tetap menerima kata sandi non-kosong lalu menolak kredensial salah', async () => {
+    const shortWrong = await request('POST', '/api/v1/auth/login', {
+      body: { email: normalized.email, password: 'x' },
+    });
+    assert.equal(shortWrong.status, 401);
+    assert.equal(shortWrong.body.success, false);
+    assertNoCredentials(shortWrong, ['x']);
+  });
+
   await t.test('dua registrasi serentak menghasilkan tepat satu 201 dan satu 409', async () => {
     const race = payloadFor('serentak');
     const [first, second] = await Promise.all([
